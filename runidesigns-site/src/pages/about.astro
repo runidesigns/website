@@ -39,8 +39,48 @@ import MainLayout from "../layouts/MainLayout.astro";
         </p>
       </div>
 
-      <div class="image-placeholder">
-        <p>Your workshop or portrait photo will go here.</p>
+      <div
+        class="story-gallery"
+        aria-label="A selection of custom products created by Runi Designs"
+      >
+        <figure class="gallery-card gallery-main">
+          <img
+            src="/images/products/metal-business-cards.jpg"
+            alt="Custom engraved Runi Designs metal business cards"
+            width="1200"
+            height="900"
+          />
+          <figcaption>
+            <span>Business branding</span>
+            <strong>Made to leave an impression.</strong>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <img
+            src="/images/products/bamboo-pens.jpg"
+            alt="Custom engraved bamboo pens"
+            width="1200"
+            height="900"
+            loading="lazy"
+          />
+          <figcaption>
+            <span>Everyday essentials</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <img
+            src="/images/products/stone-coasters.jpg"
+            alt="Personalized engraved stone coasters"
+            width="1200"
+            height="900"
+            loading="lazy"
+          />
+          <figcaption>
+            <span>Meaningful details</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -152,14 +192,78 @@ import MainLayout from "../layouts/MainLayout.astro";
     line-height: 1.8;
   }
 
-  .image-placeholder {
+  .story-gallery {
     display: grid;
-    place-items: center;
+    grid-template-columns: minmax(0, 1.25fr) minmax(180px, 0.75fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
     min-height: 620px;
+    padding: 0.8rem;
     border-radius: 32px;
-    background: linear-gradient(145deg, #efefef, #dcdcdc);
-    color: #777777;
-    text-align: center;
+    background: #111111;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 16%);
+  }
+
+  .gallery-card {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+    border-radius: 22px;
+    background: #2a2a2a;
+  }
+
+  .gallery-main {
+    grid-row: 1 / -1;
+  }
+
+  .gallery-card::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 48%,
+      rgb(0 0 0 / 72%) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .gallery-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms ease;
+  }
+
+  .gallery-card:hover img {
+    transform: scale(1.025);
+  }
+
+  .gallery-card figcaption {
+    position: absolute;
+    z-index: 1;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    left: 1.4rem;
+    display: grid;
+    gap: 0.45rem;
+    color: #ffffff;
+  }
+
+  .gallery-card figcaption span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .gallery-card figcaption strong {
+    max-width: 320px;
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
   }
 
   .values {
@@ -266,8 +370,8 @@ import MainLayout from "../layouts/MainLayout.astro";
       padding-bottom: 5rem;
     }
 
-    .image-placeholder {
-      min-height: 420px;
+    .story-gallery {
+      min-height: 540px;
     }
 
     .value-grid article {
@@ -276,6 +380,41 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     .value-grid h3 {
       margin-top: 4rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .story-gallery {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 330px 190px;
+      min-height: 0;
+      padding: 0.65rem;
+      border-radius: 24px;
+    }
+
+    .gallery-main {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+
+    .gallery-card {
+      border-radius: 17px;
+    }
+
+    .gallery-card figcaption {
+      right: 1rem;
+      bottom: 1rem;
+      left: 1rem;
+    }
+
+    .gallery-card:not(.gallery-main) figcaption {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-card img {
+      transition: none;
     }
   }
 </style>
