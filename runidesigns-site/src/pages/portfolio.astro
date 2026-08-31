@@ -3,34 +3,51 @@ import MainLayout from "../layouts/MainLayout.astro";
 
 const projects = [
   {
-    category: "Business Branding",
-    title: "Premium Metal Business Cards",
+    number: "01",
+    category: "Business branding",
+    title: "Metal business cards that make an introduction last.",
     description:
-      "Durable engraved metal cards designed to make a strong and memorable first impression.",
+      "A polished alternative to the traditional paper card, engraved with crisp branding for a professional piece people will want to keep.",
+    material: "Engraved metal",
+    idealFor: "Networking, launches, client meetings",
+    detail: "Durable, precise and memorable",
     image: "/images/products/metal-business-cards.jpg",
     alt: "Custom engraved metal business cards by Runi Designs",
+    featured: true,
   },
   {
-    category: "Promotional Products",
-    title: "Custom Bamboo Stylus Pens",
+    number: "02",
+    category: "Promotional products",
+    title: "Bamboo stylus pens made for everyday visibility.",
     description:
-      "Professional branded pens created for businesses, events, trade shows, and client gifts.",
+      "Useful branded pieces that keep a business name close at hand, with natural bamboo providing a warm surface for clean engraving.",
+    material: "Bamboo",
+    idealFor: "Events, offices, welcome gifts",
+    detail: "Practical, natural and brand-ready",
     image: "/images/products/bamboo-pens.jpg",
     alt: "Custom engraved bamboo stylus pens by Runi Designs",
   },
   {
-    category: "Leather Goods",
-    title: "Personalized Leather Keychains",
+    number: "03",
+    category: "Personalized keepsakes",
+    title: "Leather keychains with a personal finish.",
     description:
-      "Clean, lasting personalization on leather keychains made for gifts, events, and business branding.",
+      "A compact keepsake made distinctive with a name, message, date or logo—suited to both personal celebrations and business gifting.",
+    material: "Leather",
+    idealFor: "Favors, team gifts, everyday keepsakes",
+    detail: "Personal, useful and easy to carry",
     image: "/images/products/leather-keychains.jpg",
     alt: "Personalized engraved leather keychains by Runi Designs",
   },
   {
-    category: "Personalized Gifts",
-    title: "Custom Stone Coasters",
+    number: "04",
+    category: "Home and gifting",
+    title: "Stone coasters designed around meaningful details.",
     description:
-      "Engraved stone coasters created for homes, celebrations, gifts, and special occasions.",
+      "Natural texture meets lasting personalization in a useful gift that can celebrate a home, event, business or important occasion.",
+    material: "Natural stone",
+    idealFor: "Housewarmings, celebrations, branded sets",
+    detail: "Textured, lasting and giftable",
     image: "/images/products/stone-coasters.jpg",
     alt: "Custom engraved stone coasters by Runi Designs",
   },
@@ -44,41 +61,87 @@ const projects = [
   <main>
     <section class="portfolio-hero">
       <p class="eyebrow">Selected work</p>
-
-      <h1>Made to be noticed. Designed to be remembered.</h1>
-
+      <h1>Details that turn an idea into something memorable.</h1>
       <p class="intro">
-        Explore custom engraving created for businesses, events, gifts, and
-        meaningful moments.
+        A closer look at custom pieces created for businesses, events, gifts,
+        and the moments worth remembering.
+      </p>
+      <a class="hero-link" href="#projects">
+        Explore the work <span aria-hidden="true">↓</span>
+      </a>
+    </section>
+
+    <section class="project-intro" aria-label="Our approach">
+      <p>Every project starts with your idea.</p>
+      <p>
+        We help shape the details, choose the right material, and create a
+        clean engraving made for its purpose.
       </p>
     </section>
 
-    <section class="portfolio-grid">
+    <section class="project-list" id="projects" aria-label="Featured projects">
       {
         projects.map((project, index) => (
-          <article class:list={["project-card", index === 0 && "featured-card"]}>
-            <div class="project-image">
+          <article class:list={["project", project.featured && "project-featured"]}>
+            <figure class="project-image">
               <img
                 src={project.image}
                 alt={project.alt}
+                width="1400"
+                height="1050"
                 loading={index === 0 ? "eager" : "lazy"}
               />
-            </div>
+              <figcaption>
+                <span>{project.number}</span>
+                <span>{project.category}</span>
+              </figcaption>
+            </figure>
 
             <div class="project-copy">
               <p class="category">{project.category}</p>
               <h2>{project.title}</h2>
               <p class="description">{project.description}</p>
+
+              <dl class="project-details">
+                <div>
+                  <dt>Material</dt>
+                  <dd>{project.material}</dd>
+                </div>
+                <div>
+                  <dt>Ideal for</dt>
+                  <dd>{project.idealFor}</dd>
+                </div>
+                <div>
+                  <dt>Character</dt>
+                  <dd>{project.detail}</dd>
+                </div>
+              </dl>
+
+              <a class="project-link" href="/#quote">
+                Create something similar <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
         ))
       }
     </section>
 
+    <section class="possibilities">
+      <div>
+        <p class="eyebrow">More than what you see here</p>
+        <h2>Your idea doesn’t have to fit a template.</h2>
+      </div>
+      <p>
+        Runi Designs works across metal, wood, leather, glass, acrylic, stone,
+        and more. If you have a product or occasion in mind, tell us what you’re
+        imagining and we’ll help explore what is possible.
+      </p>
+    </section>
+
     <section class="portfolio-cta">
       <p class="eyebrow">Your idea could be next</p>
       <h2>Let’s create something distinctive.</h2>
-
+      <p>Share your idea, quantity, and timeline to get started.</p>
       <a href="/#quote">Request a Quote</a>
     </section>
   </main>
@@ -88,7 +151,7 @@ const projects = [
   .portfolio-hero {
     max-width: 1250px;
     margin: 0 auto;
-    padding: 10rem 5% 6rem;
+    padding: 11rem 5% 7rem;
     text-align: center;
   }
 
@@ -96,16 +159,16 @@ const projects = [
   .category {
     margin: 0 0 1rem;
     color: #777777;
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 750;
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
 
   h1 {
-    max-width: 1050px;
+    max-width: 1100px;
     margin: 0 auto;
-    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-size: clamp(3.5rem, 7.5vw, 7rem);
     line-height: 0.96;
     letter-spacing: -0.06em;
   }
@@ -114,69 +177,236 @@ const projects = [
     max-width: 720px;
     margin: 2rem auto 0;
     color: #666666;
-    font-size: 1.2rem;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
     line-height: 1.7;
   }
 
-  .portfolio-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 2rem 5% 9rem;
+  .hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 2.25rem;
+    color: #111111;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
   }
 
-  .project-card {
+  .hero-link:hover {
+    transform: translateY(2px);
+  }
+
+  .project-intro {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 8vw, 9rem);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 3.5rem 5%;
+    border-top: 1px solid #dedede;
+  }
+
+  .project-intro p {
+    margin: 0;
+  }
+
+  .project-intro p:first-child {
+    font-size: 0.8rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .project-intro p:last-child {
+    max-width: 760px;
+    font-size: clamp(1.4rem, 2.8vw, 2.3rem);
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+  }
+
+  .project-list {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 5rem 5% 9rem;
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+    min-height: 650px;
     overflow: hidden;
-    border: 1px solid #ebebeb;
-    border-radius: 30px;
+    border: 1px solid #e5e5e5;
+    border-radius: 32px;
     background: #f5f5f7;
   }
 
-  .featured-card {
-    grid-column: 1 / -1;
+  .project:nth-child(even) {
+    grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .project:nth-child(even) .project-image {
+    order: 2;
+  }
+
+  .project-featured {
+    min-height: 720px;
+    background: #111111;
+    color: #ffffff;
   }
 
   .project-image {
-    height: 480px;
+    position: relative;
+    min-width: 0;
+    min-height: 520px;
     overflow: hidden;
-    background: #e8e8e8;
+    margin: 0;
+    background: #dedede;
   }
 
-  .featured-card .project-image {
-    height: 650px;
+  .project-image::after {
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(transparent, rgb(0 0 0 / 55%));
+    content: "";
+    pointer-events: none;
   }
 
   .project-image img {
-    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 500ms ease;
+    transition: transform 600ms ease;
   }
 
-  .project-card:hover .project-image img {
+  .project:hover .project-image img {
     transform: scale(1.025);
   }
 
+  .project-image figcaption {
+    position: absolute;
+    z-index: 1;
+    right: 1.75rem;
+    bottom: 1.5rem;
+    left: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
   .project-copy {
-    padding: 2rem;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 5vw, 5rem);
+  }
+
+  .project-featured .category {
+    color: #b6b6b6;
   }
 
   .project-copy h2 {
+    max-width: 650px;
     margin: 0;
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    line-height: 1;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.5rem, 4.8vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
   }
 
   .description {
-    max-width: 680px;
-    margin: 1.25rem 0 0;
+    max-width: 620px;
+    margin: 1.7rem 0 0;
+    color: #666666;
+    font-size: 1.02rem;
+    line-height: 1.75;
+  }
+
+  .project-featured .description {
+    color: #b6b6b6;
+  }
+
+  .project-details {
+    width: 100%;
+    margin: 2rem 0 0;
+    border-top: 1px solid #d8d8d8;
+  }
+
+  .project-details div {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 1.25rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #d8d8d8;
+  }
+
+  .project-featured .project-details,
+  .project-featured .project-details div {
+    border-color: #303030;
+  }
+
+  .project-details dt {
+    color: #858585;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .project-details dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 2rem;
+    color: #111111;
+    font-size: 0.9rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  .project-featured .project-link {
+    color: #ffffff;
+  }
+
+  .project-link:hover {
+    gap: 0.95rem;
+  }
+
+  .possibilities {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: end;
+    gap: clamp(3rem, 9vw, 9rem);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 9rem 5%;
+  }
+
+  .possibilities h2 {
+    max-width: 780px;
+    margin: 0;
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .possibilities > p {
+    margin: 0 0 0.5rem;
     color: #666666;
     font-size: 1.05rem;
-    line-height: 1.7;
+    line-height: 1.8;
   }
 
   .portfolio-cta {
@@ -198,6 +428,12 @@ const projects = [
     letter-spacing: -0.055em;
   }
 
+  .portfolio-cta > p:not(.eyebrow) {
+    margin: 1.5rem auto 0;
+    color: #aaaaaa;
+    font-size: 1rem;
+  }
+
   .portfolio-cta a {
     display: inline-flex;
     align-items: center;
@@ -217,41 +453,96 @@ const projects = [
     transform: translateY(-1px);
   }
 
-  @media (max-width: 800px) {
-    .portfolio-hero {
-      padding-top: 8rem;
-    }
-
-    .portfolio-grid {
+  @media (max-width: 960px) {
+    .project,
+    .project:nth-child(even) {
       grid-template-columns: 1fr;
     }
 
-    .featured-card {
-      grid-column: auto;
+    .project:nth-child(even) .project-image {
+      order: initial;
     }
 
-    .project-image,
-    .featured-card .project-image {
-      height: 420px;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .portfolio-hero {
-      padding: 7.5rem 20px 4.5rem;
+    .project,
+    .project-featured {
+      min-height: 0;
     }
 
-    .portfolio-grid {
-      padding: 1rem 20px 6rem;
-    }
-
-    .project-image,
-    .featured-card .project-image {
-      height: 340px;
+    .project-image {
+      min-height: 560px;
     }
 
     .project-copy {
-      padding: 1.5rem;
+      padding: clamp(2rem, 7vw, 4rem);
+    }
+
+    .possibilities {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .possibilities > p {
+      max-width: 700px;
+    }
+  }
+
+  @media (max-width: 650px) {
+    .portfolio-hero {
+      padding: 8.5rem 20px 5rem;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 14vw, 4.5rem);
+    }
+
+    .project-intro {
+      grid-template-columns: 1fr;
+      padding: 2.5rem 20px;
+    }
+
+    .project-list {
+      gap: 1rem;
+      padding: 3rem 20px 6rem;
+    }
+
+    .project {
+      border-radius: 24px;
+    }
+
+    .project-image {
+      min-height: 360px;
+    }
+
+    .project-image figcaption {
+      right: 1.25rem;
+      bottom: 1.2rem;
+      left: 1.25rem;
+    }
+
+    .project-copy {
+      padding: 2rem 1.5rem 2.25rem;
+    }
+
+    .project-copy h2 {
+      font-size: clamp(2.25rem, 11vw, 3.5rem);
+    }
+
+    .project-details div {
+      grid-template-columns: 82px 1fr;
+    }
+
+    .possibilities {
+      padding: 6rem 20px;
+    }
+
+    .portfolio-cta {
+      padding: 7rem 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-image img {
+      transition: none;
     }
   }
 </style>
