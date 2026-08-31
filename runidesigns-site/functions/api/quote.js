@@ -1,4 +1,11 @@
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const TURNSTILE_ACTION = "quote-request";
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+const memoryRateLimits = new Map();
 
 const ALLOWED_EXTENSIONS = new Set([
   "jpg",
@@ -15,12 +22,13 @@ const ALLOWED_CONTENT_TYPES = new Set([
   "application/pdf",
 ]);
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, additionalHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=UTF-8",
       "cache-control": "no-store",
+      ...additionalHeaders,
     },
   });
 }
@@ -39,6 +47,129 @@ function safeFilename(filename) {
     .slice(0, 120);
 
   return cleaned || "artwork";
+}
+
+function getClientIp(request) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+
+  return (
+    request.headers.get("cf-connecting-ip") ||
+    forwardedFor?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
+async function hashValue(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+function checkMemoryRateLimit(key, now) {
+  const current = memoryRateLimits.get(key);
+
+  if (!current || current.resetAt <= now) {
+    memoryRateLimits.set(key, {
+      count: 1,
+      resetAt: now + RATE_LIMIT_WINDOW_MS,
+    });
+
+    return { allowed: true };
+  }
+
+  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(
+        1,
+        Math.ceil((current.resetAt - now) / 1000),
+      ),
+    };
+  }
+
+  current.count += 1;
+  return { allowed: true };
+}
+
+async function checkRateLimit(env, clientIp) {
+  const now = Date.now();
+  const keyHash = await hashValue(clientIp);
+  const memoryKey = `quote:${keyHash}`;
+
+  if (!env.QUOTE_UPLOADS?.get || !env.QUOTE_UPLOADS?.put) {
+    return checkMemoryRateLimit(memoryKey, now);
+  }
+
+  const storageKey = `_spam-protection/quote-rate-limits/${keyHash}.json`;
+
+  try {
+    const stored = await env.QUOTE_UPLOADS.get(storageKey);
+    let record = stored ? await stored.json() : null;
+
+    if (
+      !record ||
+      typeof record.count !== "number" ||
+      typeof record.resetAt !== "number" ||
+      record.resetAt <= now
+    ) {
+      record = {
+        count: 0,
+        resetAt: now + RATE_LIMIT_WINDOW_MS,
+      };
+    }
+
+    if (record.count >= RATE_LIMIT_MAX_REQUESTS) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(
+          1,
+          Math.ceil((record.resetAt - now) / 1000),
+        ),
+      };
+    }
+
+    record.count += 1;
+
+    await env.QUOTE_UPLOADS.put(
+      storageKey,
+      JSON.stringify(record),
+      {
+        httpMetadata: {
+          contentType: "application/json; charset=UTF-8",
+        },
+      },
+    );
+
+    return { allowed: true };
+  } catch (error) {
+    console.error("Persistent quote rate limiting failed:", error);
+    return checkMemoryRateLimit(memoryKey, now);
+  }
+}
+
+async function verifyTurnstileToken(token, secret, clientIp) {
+  const response = await fetch(TURNSTILE_VERIFY_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      secret,
+      response: token,
+      remoteip: clientIp === "unknown" ? undefined : clientIp,
+      idempotency_key: crypto.randomUUID(),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Turnstile returned HTTP ${response.status}.`);
+  }
+
+  return response.json();
 }
 
 export async function onRequest(context) {
@@ -77,12 +208,89 @@ export async function onRequest(context) {
     const deadline = getText(formData, "deadline");
     const message = getText(formData, "message");
     const website = getText(formData, "website");
+    const turnstileToken = getText(
+      formData,
+      "cf-turnstile-response",
+    );
 
     if (website) {
       return jsonResponse({
         ok: true,
         message: "Your quote request was received.",
       });
+    }
+
+    const clientIp = getClientIp(request);
+    const rateLimit = await checkRateLimit(env, clientIp);
+
+    if (!rateLimit.allowed) {
+      return jsonResponse(
+        {
+          ok: false,
+          error:
+            "Too many quote requests were submitted. Please wait a few minutes and try again.",
+        },
+        429,
+        {
+          "retry-after": String(rateLimit.retryAfterSeconds),
+        },
+      );
+    }
+
+    if (env.TURNSTILE_SECRET_KEY) {
+      if (!turnstileToken) {
+        return jsonResponse(
+          {
+            ok: false,
+            error: "Please complete the human verification and try again.",
+          },
+          400,
+        );
+      }
+
+      let turnstileResult;
+
+      try {
+        turnstileResult = await verifyTurnstileToken(
+          turnstileToken,
+          env.TURNSTILE_SECRET_KEY,
+          clientIp,
+        );
+      } catch (error) {
+        console.error("Turnstile verification failed:", error);
+
+        return jsonResponse(
+          {
+            ok: false,
+            error:
+              "Human verification is temporarily unavailable. Please try again in a moment.",
+          },
+          503,
+        );
+      }
+
+      if (
+        !turnstileResult.success ||
+        (turnstileResult.action &&
+          turnstileResult.action !== TURNSTILE_ACTION)
+      ) {
+        console.warn("Turnstile rejected a quote request:", {
+          action: turnstileResult.action,
+          errorCodes: turnstileResult["error-codes"],
+        });
+
+        return jsonResponse(
+          {
+            ok: false,
+            error: "Human verification failed. Please try again.",
+          },
+          400,
+        );
+      }
+    } else {
+      console.warn(
+        "TURNSTILE_SECRET_KEY is not configured; Turnstile verification was skipped.",
+      );
     }
 
     if (!name || !email || !product || !message) {

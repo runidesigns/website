@@ -44,6 +44,7 @@ const showcaseProducts = [
 import SiteHeader from "../components/SiteHeader.astro";
 
 const currentYear = new Date().getFullYear();
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 
 <!doctype html>
@@ -436,6 +437,19 @@ const currentYear = new Date().getFullYear();
                 autocomplete="off"
               />
             </label>
+
+            {
+              turnstileSiteKey && (
+                <div class="turnstile-field">
+                  <div
+                    class="cf-turnstile"
+                    data-sitekey={turnstileSiteKey}
+                    data-theme="dark"
+                    data-action="quote-request"
+                  />
+                </div>
+              )
+            }
 
             <button class="quote-submit" type="submit">
               Request My Quote
@@ -1352,6 +1366,13 @@ const currentYear = new Date().getFullYear();
         line-height: 1.6;
         text-align: center;
       }
+
+      .turnstile-field {
+        display: flex;
+        justify-content: center;
+        min-height: 65px;
+      }
+
       .honeypot {
   position: absolute !important;
   left: -10000px !important;
@@ -1954,6 +1975,16 @@ const currentYear = new Date().getFullYear();
         }
       }
     </style>
+    {
+      turnstileSiteKey && (
+        <script
+          is:inline
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+          async
+          defer
+        />
+      )
+    }
     <script>
   const form = document.querySelector("#quote-form");
   const status = document.querySelector("#form-status");
@@ -2009,6 +2040,12 @@ const currentYear = new Date().getFullYear();
         status.className =
           "form-status is-visible is-error";
       } finally {
+        const turnstile = Reflect.get(window, "turnstile");
+
+        if (typeof turnstile?.reset === "function") {
+          turnstile.reset();
+        }
+
         submitButton.disabled = false;
         submitButton.innerHTML = originalButtonContent;
       }
