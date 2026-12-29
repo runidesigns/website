@@ -10,11 +10,11 @@ import TapLayout from "../../layouts/TapLayout.astro";
     <section class="tap-section">
       <p class="tap-eyebrow">The collection</p><h2>Connect your way.</h2>
       <div class="tap-grid">
-        <article class="tap-panel"><div class="tap-preview"><div class="smart-card"><img src="/images/runi-mark.svg" alt="" /><span>RUNI TAP</span><strong>Tap to connect.</strong></div></div><h3>Smart cards</h3><p>Personalized cards with a digital profile and NFC or QR options, depending on your product.</p><a href="/runi-tap/customize/">Customize a card ↗</a></article>
+        <article class="tap-panel"><div class="tap-preview wood-photo"><img src="/images/products/wooden-nfc-cards.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="400" height="225" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p><a href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
         <article class="tap-panel"><div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div><h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p><a href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
         <article class="tap-panel"><div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div><h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p><a href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
       </div>
-      <p class="tap-note">Illustrative product renderings. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote.</p>
+      <p class="tap-note">Wooden card product photograph; stand renderings are illustrative. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote.</p>
     </section>
     <section class="tap-section"><p class="tap-eyebrow">Make it work for you</p><h2>One display, many possibilities.</h2><div class="tap-grid">{["Google reviews","Social profiles","Digital menus","Appointments","Payment links","Contact information","Guest Wi-Fi","All-in-one links"].map(item=><div class="tap-panel"><strong>{item}</strong></div>)}</div></section>
     <section class="tap-section"><h2>See the experience before you order.</h2><p class="tap-lede">Explore interactive example cards or visit our featured digital experiences.</p><div class="tap-actions"><a class="tap-btn" href="/runi-tap/examples/">Design collection</a><a class="tap-btn outline" href="/runi-tap/showcase/">Client showcase</a></div></section>
@@ -28,4 +28,5 @@ import TapLayout from "../../layouts/TapLayout.astro";
 .display-face strong{font-size:9px}.qr-symbol{font-size:55px;line-height:1;}
 .display-base{width:115px;height:13px;border-radius:5px;background:#fff;border:1px solid #d6dbd2;}
 .elevate .display-face{background:#18231e;color:white}.display-post{width:24px;height:35px;background:#fff;border:1px solid #d6dbd2;}
+.wood-photo{padding:0;overflow:hidden;min-height:220px;}.wood-photo img{width:100%;height:100%;min-height:220px;object-fit:cover;}
 </style>
