@@ -9,10 +9,10 @@ import TapLayout from "../../layouts/TapLayout.astro";
     <div class="tap-actions"><a class="tap-btn lime" href="/runi-tap/examples/">Explore card designs ↗</a><a class="tap-btn outline" href="/?product=Runi%20Tap%20Digital%20Card#quote">Request a quote</a></div>
     <section class="tap-section">
       <p class="tap-eyebrow">The collection</p><h2>Connect your way.</h2>
-      <div class="tap-grid">
-        <article class="tap-panel"><div class="tap-preview wood-photo"><img src="/images/products/wooden-nfc-cards.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="400" height="225" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p><a href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
-        <article class="tap-panel"><div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div><h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p><a href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
-        <article class="tap-panel"><div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div><h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p><a href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
+      <div class="tap-grid collection-grid">
+        <article class="tap-panel"><div class="tap-preview wood-photo"><img src="/images/products/wooden-nfc-cards.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="400" height="225" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p><a class="collection-link" href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
+        <article class="tap-panel"><div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div><h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p><a class="collection-link" href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
+        <article class="tap-panel"><div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div><h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p><a class="collection-link" href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
       </div>
       <p class="tap-note">Wooden card product photograph; stand renderings are illustrative. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote.</p>
     </section>
@@ -28,5 +28,15 @@ import TapLayout from "../../layouts/TapLayout.astro";
 .display-face strong{font-size:9px}.qr-symbol{font-size:55px;line-height:1;}
 .display-base{width:115px;height:13px;border-radius:5px;background:#fff;border:1px solid #d6dbd2;}
 .elevate .display-face{background:#18231e;color:white}.display-post{width:24px;height:35px;background:#fff;border:1px solid #d6dbd2;}
-.wood-photo{padding:0;overflow:hidden;min-height:220px;}.wood-photo img{width:100%;height:100%;min-height:220px;object-fit:cover;}
+.tap-site .collection-grid .tap-panel{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+.tap-site .collection-grid .tap-preview{width:100%;height:clamp(210px,20vw,270px);min-height:0;overflow:hidden;padding:16px;}
+.tap-site .collection-grid .wood-photo{position:relative;padding:0;background:#e9eddf;}
+.tap-site .collection-grid .wood-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-width:100%;object-fit:contain;object-position:center;}
+.tap-site .collection-grid .tap-panel h3{margin:20px 0 10px;line-height:1.25;}
+.tap-site .collection-grid .tap-panel p{margin:0 0 24px;}
+.tap-site .collection-grid .collection-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;padding:11px 17px;border:1px solid #a2b18b;border-radius:999px;background:#f7f5ef;color:#304e29;text-decoration:none;font-size:14px;font-weight:750;line-height:1.35;margin-top:auto;transition:background .2s,color .2s,border-color .2s,transform .2s;}
+.tap-site .collection-grid .collection-link:hover{background:#d8f36a;color:#18231e;border-color:#789b37;transform:translateY(-2px);}
+.tap-site .collection-grid .collection-link:focus-visible{outline:3px solid #789b37;outline-offset:3px;}
+@media(max-width:620px){.tap-site .collection-grid .tap-preview{height:clamp(210px,54vw,300px);}}
+@media(prefers-reduced-motion:reduce){.tap-site .collection-grid .collection-link{transition:none;}.tap-site .collection-grid .collection-link:hover{transform:none;}}
 </style>

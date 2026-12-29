@@ -40,8 +40,9 @@ const isCurrentPage = (path) => currentPath === path;
     </a>
   </nav>
 
-  <LanguageSwitch />
-  <details class="mobile-menu">
+  <div class="header-actions">
+    <LanguageSwitch />
+    <details class="mobile-menu">
     <summary aria-label="Open navigation menu">
       <span></span>
       <span></span>
@@ -58,7 +59,8 @@ const isCurrentPage = (path) => currentPath === path;
     </div>
   </details>
 
-  <a class="header-button" href="/#quote">Request a Quote</a>
+    <a class="header-button" href="/#quote">Request a Quote</a>
+  </div>
 </header>
 
 <style>
@@ -70,6 +72,7 @@ const isCurrentPage = (path) => currentPath === path;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 18px;
     width: min(calc(100% - 32px), 1320px);
     min-height: 72px;
     padding: 10px 12px 10px 16px;
@@ -92,6 +95,7 @@ const isCurrentPage = (path) => currentPath === path;
     letter-spacing: -0.02em;
     text-decoration: none;
     white-space: nowrap;
+    flex: 0 0 auto;
   }
 
   .brand-mark {
@@ -115,7 +119,10 @@ const isCurrentPage = (path) => currentPath === path;
   .desktop-navigation {
     display: flex;
     align-items: center;
-    gap: clamp(15px, 2vw, 32px);
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: clamp(12px, 1.7vw, 28px);
   }
 
   .desktop-navigation a {
@@ -123,6 +130,7 @@ const isCurrentPage = (path) => currentPath === path;
     color: rgb(255 255 255 / 58%);
     font-size: 13px;
     font-weight: 650;
+    white-space: nowrap;
     text-decoration: none;
     transition: color 180ms ease;
   }
@@ -145,12 +153,15 @@ const isCurrentPage = (path) => currentPath === path;
     content: "";
   }
 
+  .header-actions { display:flex; flex:0 0 auto; align-items:center; gap:12px; margin-left:auto; }
+
   .header-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 48px;
-    padding: 0 24px;
+    padding: 0 20px;
+    white-space: nowrap;
     border-radius: 999px;
     background: #d8f36a;
     color: #18231e;
@@ -170,7 +181,7 @@ const isCurrentPage = (path) => currentPath === path;
   .mobile-menu {
     position: relative;
     display: none;
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .mobile-menu summary {
@@ -231,7 +242,7 @@ const isCurrentPage = (path) => currentPath === path;
     display: none;
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1180px) {
     .desktop-navigation {
       display: none;
     }
@@ -241,7 +252,7 @@ const isCurrentPage = (path) => currentPath === path;
     }
 
     .header-button {
-      margin-left: 12px;
+      margin-left: 0;
     }
   }
 
@@ -251,6 +262,7 @@ const isCurrentPage = (path) => currentPath === path;
       width: calc(100% - 20px);
       min-height: 64px;
       padding: 8px 8px 8px 12px;
+      gap: 8px;
     }
 
     .brand {
@@ -277,5 +289,6 @@ const isCurrentPage = (path) => currentPath === path;
   .desktop-navigation .tap-nav { color: #d8f36a; white-space: nowrap; }
   .desktop-navigation .tap-nav span { font-weight: 800; }
   .header-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #d8f36a; outline-offset: 4px; }
-@media(max-width:420px){.site-header{gap:5px}.brand{gap:6px;font-size:12px}.brand-mark{width:35px;height:35px}.mobile-menu{margin-left:0}.mobile-menu summary{width:39px;height:39px;padding:10px}}
+@media(max-width:560px){.header-actions{gap:8px;}}
+@media(max-width:420px){.site-header{gap:6px}.brand{gap:6px;font-size:12px}.brand-mark{width:35px;height:35px}.header-actions{gap:6px}.mobile-menu summary{width:39px;height:39px;padding:10px}}
 </style>
