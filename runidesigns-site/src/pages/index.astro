@@ -182,9 +182,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           <p>Meet Runi Tap: personalized digital business cards, smart countertop displays, and digital experiences designed around your brand.</p>
           <a class="tap-cta" href="/runi-tap/">Discover Runi Tap <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="tap-intro-visual" aria-hidden="true">
-          <div class="tap-phone"><span>RUNI TAP</span><div class="tap-phone-avatar"><img src="/images/runi-mark.svg" alt="" /></div><strong>Your brand.</strong><small>One tap away.</small><div class="tap-phone-action">Save contact</div><div class="tap-phone-link">Explore our links ↗</div><div class="tap-phone-link">Connect with us ↗</div></div>
-          <div class="tap-metal"><img src="/images/runi-mark.svg" alt="" /><span>SMART CARD</span><strong>Tap to connect.</strong></div>
+        <div class="tap-intro-visual tap-lifestyle-photo">
+          <img src="/images/products/wooden-nfc-cards.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="400" height="225" loading="lazy" decoding="async" />
         </div>
       </section>
 
@@ -2013,6 +2012,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       .tap-metal img { width:28px; }.tap-metal span{font-size:8px;letter-spacing:.15em;color:#d8f36a;}.tap-metal strong{font-size:12px;}
       @media(max-width:760px){.tap-intro{grid-template-columns:1fr}.tap-intro-visual{min-height:380px}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    .tap-intro-visual.tap-lifestyle-photo{min-height:0;display:block;overflow:hidden;aspect-ratio:16/9;background:#e9eddf;}
+      .tap-lifestyle-photo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
     </style>
     {
       turnstileSiteKey && (
