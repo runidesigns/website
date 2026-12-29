@@ -1,4 +1,5 @@
 ---
+import LanguageSwitch from "./LanguageSwitch.astro";
 const currentPath = Astro.url.pathname;
 
 const isCurrentPage = (path) => currentPath === path;
@@ -39,6 +40,7 @@ const isCurrentPage = (path) => currentPath === path;
     </a>
   </nav>
 
+  <LanguageSwitch />
   <details class="mobile-menu">
     <summary aria-label="Open navigation menu">
       <span></span>
@@ -229,7 +231,7 @@ const isCurrentPage = (path) => currentPath === path;
     display: none;
   }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 1120px) {
     .desktop-navigation {
       display: none;
     }
@@ -275,4 +277,5 @@ const isCurrentPage = (path) => currentPath === path;
   .desktop-navigation .tap-nav { color: #d8f36a; white-space: nowrap; }
   .desktop-navigation .tap-nav span { font-weight: 800; }
   .header-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #d8f36a; outline-offset: 4px; }
+@media(max-width:420px){.site-header{gap:5px}.brand{gap:6px;font-size:12px}.brand-mark{width:35px;height:35px}.mobile-menu{margin-left:0}.mobile-menu summary{width:39px;height:39px;padding:10px}}
 </style>

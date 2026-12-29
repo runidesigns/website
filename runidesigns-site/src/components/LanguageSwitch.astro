@@ -1,0 +1,11 @@
+<div class="runi-language" role="group" aria-label="Language / Idioma" data-no-translate>
+  <button type="button" data-language-choice="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+  <button type="button" data-language-choice="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+</div>
+<script is:inline src="/scripts/runi-language.js" defer></script>
+<style>
+.runi-language{display:inline-flex;flex-shrink:0;align-items:center;gap:2px;padding:3px;background:#f7f5ef;border:1px solid #789b37;border-radius:999px;color:#18231e;white-space:nowrap;line-height:1;}
+.runi-language button{border:0;border-radius:999px;background:transparent;color:#18231e;padding:8px 9px;font:700 11px/1 system-ui,sans-serif;cursor:pointer;min-width:30px;}
+.runi-language button[aria-pressed="true"]{background:#18231e;color:#f7f5ef;}
+.runi-language button:focus-visible{outline:2px solid #789b37;outline-offset:2px;}
+</style>

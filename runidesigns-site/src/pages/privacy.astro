@@ -1,4 +1,5 @@
 ---
+import LanguageSwitch from "../components/LanguageSwitch.astro";
 const currentYear = new Date().getFullYear();
 const lastUpdated = "July 21, 2026";
 ---
@@ -34,6 +35,7 @@ const lastUpdated = "July 21, 2026";
         <span>Runi Designs</span>
       </a>
 
+      <LanguageSwitch />
       <a class="return-link" href="/">
         Return to website
         <span aria-hidden="true">↗</span>

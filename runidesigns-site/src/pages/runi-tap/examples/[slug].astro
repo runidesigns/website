@@ -1,11 +1,12 @@
 ---
+import LanguageSwitch from "../../../components/LanguageSwitch.astro";
 import {examples} from "../../../data/tapExamples";
 export function getStaticPaths(){return examples.map(e=>({params:{slug:e.slug},props:{example:e}}));}
 const {example:e}=Astro.props;
 ---
 <!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>{e.title} | Runi Tap demo</title><link rel="icon" href="/images/runi-favicon.svg" /></head>
 <body style={`--bg:${e.bg};--ink:${e.ink};--accent:${e.accent}`}>
-<main><a class="back" href="/runi-tap/examples/">← All designs</a><p class="demo">DEMO PROFILE · FICTIONAL</p><div class="avatar">{e.initial}</div><h1>{e.name}</h1><p>{e.role}</p><button type="button" id="save-contact">Try saving a contact</button><p id="notice" role="status" hidden>This is a fictional profile. A real card would download a contact file.</p>
+<main><LanguageSwitch /><a class="back" href="/runi-tap/examples/">← All designs</a><p class="demo">DEMO PROFILE · FICTIONAL</p><div class="avatar">{e.initial}</div><h1>{e.name}</h1><p>{e.role}</p><button type="button" id="save-contact">Try saving a contact</button><p id="notice" role="status" hidden>This is a fictional profile. A real card would download a contact file.</p>
 {e.links.map(link=><details><summary>{link}</summary><p>This is a sample section for {link.toLowerCase()}. Your real profile can link to your own website, services and contact information.</p></details>)}<a class="quote" href="/?product=Runi%20Tap%20Digital%20Card#quote">Request your own digital card ↗</a><footer>Digital card demo by <a href="/runi-tap/">Runi Tap</a></footer></main>
 <script>const button=document.getElementById("save-contact");button?.addEventListener("click",()=>{const notice=document.getElementById("notice");if(notice)notice.hidden=false;});</script>
 </body></html>
