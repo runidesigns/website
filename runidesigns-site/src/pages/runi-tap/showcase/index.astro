@@ -1,0 +1,11 @@
+---
+import TapLayout from "../../../layouts/TapLayout.astro";
+// Add client records only after documented permission to feature their public cards.
+const approvedClients: {name:string;description:string;url:string}[] = [];
+---
+<TapLayout title="Client showcase" description="Discover digital experiences featured with permission by Runi Tap.">
+<div class="tap-wrap"><p class="tap-eyebrow">Featured experiences</p><h1>Real connections.</h1><p class="tap-lede">A collection of digital cards and experiences, shared with the permission of the businesses behind them.</p>
+<div class="tap-grid tap-section"><article class="tap-panel"><div class="tap-preview runi-showcase"><img src="/images/runi-wordmark-black.svg" alt="Runi Designs" /></div><h3>Runi Designs</h3><p>Our own founder's digital business card.</p><a class="tap-btn" href="/tap/">View digital card ↗</a></article>{approvedClients.map(client=><article class="tap-panel"><h3>{client.name}</h3><p>{client.description}</p><a class="tap-btn" href={client.url}>View digital card ↗</a></article>)}</div>
+<section class="tap-section"><h2>Your brand could be next.</h2><p class="tap-lede">Choose whether your card is featured publicly, displayed as a design only, or unlisted and accessible through its direct link.</p><div class="tap-actions"><a class="tap-btn lime" href="/?product=Runi%20Tap%20Digital%20Card#quote">Get your digital card</a><a class="tap-btn outline" href="/runi-tap/examples/">Explore demos</a></div></section></div>
+</TapLayout>
+<style>.runi-showcase img{width:80%;max-width:220px;}</style>

@@ -1,0 +1,14 @@
+---
+import TapLayout from "../../../layouts/TapLayout.astro";
+import {examples} from "../../../data/tapExamples";
+---
+<TapLayout title="Digital card design collection" description="Explore six interactive Runi Tap digital card designs.">
+<div class="tap-wrap"><p class="tap-eyebrow">Design collection</p><h1>Find your style.</h1><p class="tap-lede">Six starting points. Each can be customized around your name, brand, colors and links. Explore fictional examples below.</p>
+<div class="tap-grid tap-section">{examples.map(e=><article class="tap-panel"><div class="example-card" style={`--card-bg:${e.bg};--card-ink:${e.ink};--card-accent:${e.accent}`}><span class="example-avatar">{e.initial}</span><strong>{e.name}</strong><small>{e.role}</small><span class="example-button">Save contact</span>{e.links.map(link=><span class="example-link">{link} ↗</span>)}</div><h3>{e.title}</h3><p>{e.description}</p><a class="tap-btn outline" href={`/runi-tap/examples/${e.slug}/`}>Try this design ↗</a></article>)}</div>
+</div>
+</TapLayout>
+<style>
+.example-card{background:var(--card-bg);color:var(--card-ink);padding:24px 14px;border-radius:20px;min-height:265px;display:grid;gap:9px;text-align:center;align-content:center;box-shadow:0 8px 24px #18231e13;}
+.example-avatar{border:1px solid var(--card-accent);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;margin:0 auto;font-weight:800;}
+.example-card strong{font-size:19px}.example-button,.example-link{border:1px solid var(--card-accent);border-radius:9px;padding:9px;font-size:11px;}.example-button{font-weight:800;}.example-link{opacity:.85;}
+</style>

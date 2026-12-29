@@ -42,6 +42,7 @@ const showcaseProducts = [
   },
 ];
 import SiteHeader from "../components/SiteHeader.astro";
+import TapBrand from "../components/TapBrand.astro";
 
 const currentYear = new Date().getFullYear();
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
@@ -105,7 +106,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           </div>
 
           <div class="product-card card-main">
-            <div class="engraved-mark">R</div>
+            <div class="engraved-mark"><img src="/images/runi-mark.svg" alt="" width="34" height="34" /></div>
             <p>Runi Designs</p>
             <small>Designed to leave an impression.</small>
           </div>
@@ -170,6 +171,20 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
               </article>
             ))
           }
+        </div>
+      </section>
+
+      <section class="tap-intro" aria-labelledby="tap-intro-title">
+        <div class="tap-intro-copy">
+          <TapBrand />
+          <p class="tap-kicker">Physical products. Digital possibilities.</p>
+          <h2 id="tap-intro-title">One tap.<br />Endless possibilities.</h2>
+          <p>Meet Runi Tap: personalized digital business cards, smart countertop displays, and digital experiences designed around your brand.</p>
+          <a class="tap-cta" href="/runi-tap/">Discover Runi Tap <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="tap-intro-visual" aria-hidden="true">
+          <div class="tap-phone"><span>RUNI TAP</span><div class="tap-phone-avatar"><img src="/images/runi-mark.svg" alt="" /></div><strong>Your brand.</strong><small>One tap away.</small><div class="tap-phone-action">Save contact</div><div class="tap-phone-link">Explore our links ↗</div><div class="tap-phone-link">Connect with us ↗</div></div>
+          <div class="tap-metal"><img src="/images/runi-mark.svg" alt="" /><span>SMART CARD</span><strong>Tap to connect.</strong></div>
         </div>
       </section>
 
@@ -386,6 +401,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
                   <option>Leather Keychains</option>
                   <option>Stone Coasters</option>
                   <option>Custom Glassware</option>
+                  <option>Runi Tap Digital Card</option>
+                  <option>Runi Tap Smart Display</option>
                   <option>Other Custom Product</option>
                 </select>
               </label>
@@ -499,6 +516,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         <p class="footer-heading">Explore</p>
         <a href="#work">Our Work</a>
         <a href="#services">Services</a>
+        <a href="/runi-tap/">Runi Tap</a>
         <a href="/about">About</a>
         <a href="#quote">Request a Quote</a>
       </div>
@@ -531,8 +549,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       :root {
         font-family:
           Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #f7f7f5;
-        background: #080808;
+        color: #f7f5ef;
+        background: #18231e;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
       }
@@ -552,8 +570,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         min-height: 100vh;
         overflow-x: hidden;
         background:
-          radial-gradient(circle at 70% 25%, #27221c 0%, transparent 28%),
-          #080808;
+          radial-gradient(circle at 70% 25%, #3b5138 0%, transparent 28%),
+          #18231e;
       }
 
       a {
@@ -649,8 +667,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         padding: 12px 20px;
         border: 1px solid rgb(255 255 255 / 16%);
         border-radius: 999px;
-        background: #f4f1eb;
-        color: #111111;
+        background: #d8f36a;
+        color: #18231e;
         font-size: 12px;
         font-weight: 700;
         transition:
@@ -742,7 +760,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .eyebrow {
         margin-bottom: 24px;
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 12px;
         font-weight: 650;
         letter-spacing: 0.17em;
@@ -794,8 +812,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .primary-button {
         gap: 24px;
-        background: #f4f1eb;
-        color: #111111;
+        background: #d8f36a;
+        color: #18231e;
       }
 
       .primary-button:hover,
@@ -835,7 +853,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         z-index: 3;
         background:
           linear-gradient(145deg, rgb(255 255 255 / 17%), transparent 55%),
-          #151515;
+          #263c2f;
         transform: rotateY(-12deg) rotateZ(-4deg);
       }
 
@@ -845,8 +863,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         z-index: 1;
         justify-content: flex-start;
         background:
-          linear-gradient(145deg, rgb(197 167 123 / 35%), transparent 60%),
-          #211b14;
+          linear-gradient(145deg, rgb(120 155 55 / 35%), transparent 60%),
+          #263d2b;
         color: rgb(255 255 255 / 48%);
         transform: rotateY(-13deg) rotateZ(8deg);
       }
@@ -868,9 +886,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         width: 52px;
         height: 52px;
         margin-bottom: auto;
-        border: 1px solid rgb(197 167 123 / 55%);
+        border: 1px solid rgb(120 155 55 / 55%);
         border-radius: 50%;
-        color: #c5a77b;
+        color: #d8f36a;
         font-family: Georgia, serif;
         font-size: 26px;
       }
@@ -898,7 +916,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         right: 5%;
         width: 360px;
         height: 360px;
-        background: rgb(150 115 70 / 18%);
+        background: rgb(120 155 55 / 18%);
       }
 
       .hero-glow-two {
@@ -912,7 +930,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       .product-strip {
         padding: 42px clamp(24px, 5vw, 80px);
         border-top: 1px solid rgb(255 255 255 / 9%);
-        background: #0c0c0c;
+        background: #22352b;
       }
 
       .product-strip > p {
@@ -941,7 +959,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         width: 4px;
         height: 4px;
         border-radius: 50%;
-        background: #c5a77b;
+        background: #d8f36a;
       }
 
       .showcase {
@@ -949,10 +967,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         background:
           radial-gradient(
             circle at 10% 20%,
-            rgb(197 167 123 / 8%),
+            rgb(120 155 55 / 8%),
             transparent 28%
           ),
-          #080808;
+          #18231e;
       }
 
       .showcase-heading {
@@ -963,7 +981,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .section-eyebrow,
       .product-category {
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.17em;
@@ -1014,7 +1032,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         aspect-ratio: 4 / 3;
         border: 1px solid rgb(255 255 255 / 10%);
         border-radius: 32px;
-        background: #111111;
+        background: #18231e;
         box-shadow: 0 35px 90px rgb(0 0 0 / 40%);
       }
 
@@ -1067,8 +1085,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         gap: 14px;
         margin-top: 30px;
         padding-bottom: 7px;
-        border-bottom: 1px solid rgb(197 167 123 / 50%);
-        color: #f2eee8;
+        border-bottom: 1px solid rgb(120 155 55 / 50%);
+        color: #f7f5ef;
         font-size: 14px;
         font-weight: 650;
         transition:
@@ -1078,7 +1096,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .product-link:hover {
         gap: 20px;
-        border-color: #c5a77b;
+        border-color: #d8f36a;
       }
 
       .about-section {
@@ -1087,10 +1105,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         background:
           radial-gradient(
             circle at 80% 25%,
-            rgb(197 167 123 / 10%),
+            rgb(120 155 55 / 10%),
             transparent 30%
           ),
-          #0b0b0b;
+          #203028;
       }
 
       .about-intro {
@@ -1139,16 +1157,16 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       }
 
       .about-card:hover {
-        border-color: rgb(197 167 123 / 35%);
+        border-color: rgb(120 155 55 / 35%);
         background:
-          linear-gradient(145deg, rgb(197 167 123 / 12%), transparent 55%),
+          linear-gradient(145deg, rgb(120 155 55 / 12%), transparent 55%),
           rgb(255 255 255 / 4%);
         transform: translateY(-7px);
       }
 
       .about-number {
         display: block;
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.15em;
@@ -1174,10 +1192,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         background:
           radial-gradient(
             circle at 15% 30%,
-            rgb(197 167 123 / 11%),
+            rgb(120 155 55 / 11%),
             transparent 30%
           ),
-          #080808;
+          #18231e;
       }
 
       .quote-layout {
@@ -1226,7 +1244,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       }
 
       .quote-details span {
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.14em;
@@ -1303,9 +1321,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       .quote-form input:focus,
       .quote-form select:focus,
       .quote-form textarea:focus {
-        border-color: rgb(197 167 123 / 65%);
+        border-color: rgb(120 155 55 / 65%);
         background: rgb(0 0 0 / 42%);
-        box-shadow: 0 0 0 3px rgb(197 167 123 / 10%);
+        box-shadow: 0 0 0 3px rgb(120 155 55 / 10%);
       }
 
       .quote-form select {
@@ -1345,8 +1363,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         padding: 0 22px;
         border: 0;
         border-radius: 999px;
-        background: #f4f1eb;
-        color: #111111;
+        background: #d8f36a;
+        color: #18231e;
         font-size: 14px;
         font-weight: 750;
         cursor: pointer;
@@ -1472,10 +1490,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   background:
     radial-gradient(
       circle at 15% 10%,
-      rgb(197 167 123 / 9%),
+      rgb(120 155 55 / 9%),
       transparent 30%
     ),
-    #070707;
+    #121c17;
 }
 
       .footer-main {
@@ -1512,8 +1530,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         gap: 12px;
         margin-top: 30px;
         padding-bottom: 7px;
-        border-bottom: 1px solid rgb(197 167 123 / 45%);
-        color: #f4f1eb;
+        border-bottom: 1px solid rgb(120 155 55 / 45%);
+        color: #d8f36a;
         font-size: 15px;
         font-weight: 650;
         transition:
@@ -1523,7 +1541,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .footer-email:hover {
         gap: 18px;
-        border-color: #c5a77b;
+        border-color: #d8f36a;
       }
 
       .footer-links {
@@ -1541,7 +1559,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
       .footer-heading {
         margin-bottom: 10px;
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.17em;
@@ -1610,10 +1628,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         background:
           radial-gradient(
             circle at 80% 20%,
-            rgb(197 167 123 / 9%),
+            rgb(120 155 55 / 9%),
             transparent 28%
           ),
-          #0a0a0a;
+          #1c2921;
       }
 
       .faq-heading {
@@ -1674,7 +1692,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         height: 34px;
         border: 1px solid rgb(255 255 255 / 14%);
         border-radius: 50%;
-        color: #c5a77b;
+        color: #d8f36a;
         font-size: 20px;
         font-weight: 400;
         transition: transform 220ms ease;
@@ -1974,6 +1992,27 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           gap: 10px;
         }
       }
+          .hero h1 span { color: #d8f36a; }
+      .hero .primary-button, .quote-submit { background: #d8f36a; color: #18231e; }
+      .tap-intro { display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,7vw,110px); align-items:center; padding:clamp(60px,9vw,140px) clamp(24px,7vw,110px); background:#f7f5ef; color:#18231e; overflow:hidden; }
+      .tap-intro-copy { max-width:620px; }
+      .tap-kicker { margin-top:28px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#4d6728; font-weight:750; }
+      .tap-intro h2 { margin:14px 0 22px; font-size:clamp(43px,6vw,88px); letter-spacing:-.065em; line-height:.98; font-weight:650; }
+      .tap-intro-copy > p:last-of-type { color:#536157; font-size:18px; line-height:1.65; max-width:520px; }
+      .tap-cta { display:inline-flex; gap:26px; align-items:center; margin-top:30px; background:#18231e; color:#f7f5ef; padding:16px 24px; border-radius:999px; font-weight:700; }
+      .tap-intro-visual { display:grid; position:relative; place-items:center; min-height:440px; background:radial-gradient(ellipse at 50% 45%,#dce8c8,#eeeee6 70%); border-radius:32px; }
+      .tap-phone { background:#18231e; color:#f7f5ef; border:7px solid #36483b; border-radius:30px; width:min(230px,70%); padding:26px 16px; display:grid; gap:12px; text-align:center; transform:rotate(-8deg); box-shadow:0 30px 50px #18231e33; }
+      .tap-phone > span { font-size:9px; letter-spacing:.2em; color:#d8f36a; }
+      .tap-phone-avatar { margin:auto; width:48px;height:48px;display:grid;place-items:center;border:1px solid #d8f36a;border-radius:50%; }
+      .tap-phone-avatar img { width:27px; }
+      .tap-phone strong { font-size:25px; letter-spacing:-.05em; }
+      .tap-phone small { color:#d3ded0; }
+      .tap-phone-action,.tap-phone-link { border-radius:8px;padding:12px 6px;font-size:11px; font-weight:650; }
+      .tap-phone-action { background:#d8f36a;color:#18231e; }.tap-phone-link {border:1px solid #708373;}
+      .tap-metal { position:absolute; bottom:9%;right:5%;width:min(190px,47%);aspect-ratio:1.6;background:linear-gradient(135deg,#435549,#17241d);color:#f7f5ef;padding:15px;border:1px solid #728171;border-radius:12px;transform:rotate(9deg);display:grid;gap:5px;box-shadow:0 15px 30px #18231e40; }
+      .tap-metal img { width:28px; }.tap-metal span{font-size:8px;letter-spacing:.15em;color:#d8f36a;}.tap-metal strong{font-size:12px;}
+      @media(max-width:760px){.tap-intro{grid-template-columns:1fr}.tap-intro-visual{min-height:380px}}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
     </style>
     {
       turnstileSiteKey && (
@@ -2052,5 +2091,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     });
   }
 </script>
-  </body>
+  <script>
+  const requestedProduct = new URLSearchParams(window.location.search).get("product");
+  const productField = document.querySelector<HTMLSelectElement>('select[name="product"]');
+  if (requestedProduct && productField && Array.from(productField.options).some(option => option.value === requestedProduct)) {
+    productField.value = requestedProduct;
+  }
+</script>
+</body>
 </html>
