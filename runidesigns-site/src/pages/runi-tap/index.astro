@@ -1,5 +1,17 @@
 ---
 import TapLayout from "../../layouts/TapLayout.astro";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+const base = "/images/products/";
+const hasPhoto = (name: string) => ["public/images/products", "runidesigns-site/public/images/products"].some(folder => existsSync(resolve(process.cwd(),folder,name)));
+const photo = (name: string, alt: string) => ({name,alt,src:base+name});
+const available = (items: ReturnType<typeof photo>[]) => items.filter(item=>hasPhoto(item.name));
+const wood = available([photo("wooden-nfc-closeup.webp","Two custom laser-engraved wooden Runi Designs NFC business cards"),photo("wooden-nfc-front-back.webp","Front and back of wooden NFC cards"),photo("wooden-nfc-angle.webp","Angled view of engraved wooden cards"),photo("wooden-nfc-lifestyle.webp","Wooden cards on a desk")]);
+const mini = available([photo("tap-mini-assembled.webp","Assembled white Tap Mini display"),photo("tap-mini-components.webp","Tap Mini display and removable base"),photo("wood-card-and-mini.webp","Wooden NFC card and Tap Mini display")]);
+const elevate = available([photo("smart-displays-pair.webp","Tap Mini and Tap Elevate displays side by side"),photo("tap-elevate-magnetic-base.webp","Tap Elevate magnetic base and Tap Mini display"),photo("smart-displays-components.webp","Interchangeable display components")]);
+const lifestyle = available([photo("wood-card-and-mini.webp","Wooden NFC card and Tap Mini display"),photo("runi-tap-components-angle.webp","Smart display components and wooden card"),photo("smart-displays-components.webp","Interchangeable display components")]);
+const woodMain = wood[0]?.src || base+"wooden-nfc-closeup.webp";
+
 ---
 <TapLayout title="Runi Tap" description="Personalized digital business cards and custom QR and NFC displays by Runi Designs.">
   <div class="tap-wrap">
@@ -10,12 +22,13 @@ import TapLayout from "../../layouts/TapLayout.astro";
     <section class="tap-section">
       <p class="tap-eyebrow">The collection</p><h2>Connect your way.</h2>
       <div class="tap-grid collection-grid">
-        <article class="tap-panel"><div class="tap-preview wood-photo"><img src="/images/products/wooden-nfc-closeup.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="480" height="360" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p><a class="collection-link" href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
-        <article class="tap-panel"><div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div><h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p><a class="collection-link" href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
-        <article class="tap-panel"><div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div><h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p><a class="collection-link" href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
+        <article class="tap-panel"><div class="tap-preview wood-photo"><img src={woodMain} alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="1448" height="1086" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p>{wood.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{wood.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
+        <article class="tap-panel">{mini.length ? <div class="tap-preview wood-photo"><img src={mini[0].src} alt={mini[0].alt} loading="lazy" decoding="async" /></div> : <div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div>}<h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p>{mini.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{mini.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
+        <article class="tap-panel">{elevate.length ? <div class="tap-preview wood-photo"><img src={elevate[0].src} alt={elevate[0].alt} loading="lazy" decoding="async" /></div> : <div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div>}<h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p>{elevate.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{elevate.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
       </div>
-      <p class="tap-note">Wooden card product photograph; stand renderings are illustrative. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote.</p>
+      <p class="tap-note">{mini.length && elevate.length ? "Product photographs illustrate available designs. QR codes shown are examples; availability, colors and NFC integration are confirmed with your quote." : "Wooden card product photograph; stand renderings are illustrative. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote."}</p>
     </section>
+    {lifestyle.length>0 && <section class="tap-section"><p class="tap-eyebrow">Closer look</p><h2>Made to connect.</h2><div class="lifestyle-grid">{lifestyle.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></section>}
     <section class="tap-section"><p class="tap-eyebrow">Make it work for you</p><h2>One display, many possibilities.</h2><div class="tap-grid">{["Google reviews","Social profiles","Digital menus","Appointments","Payment links","Contact information","Guest Wi-Fi","All-in-one links"].map(item=><div class="tap-panel"><strong>{item}</strong></div>)}</div></section>
     <section class="tap-section"><h2>See the experience before you order.</h2><p class="tap-lede">Explore interactive example cards or visit our featured digital experiences.</p><div class="tap-actions"><a class="tap-btn" href="/runi-tap/examples/">Design collection</a><a class="tap-btn outline" href="/runi-tap/showcase/">Client showcase</a></div></section>
   </div>
@@ -39,4 +52,11 @@ import TapLayout from "../../layouts/TapLayout.astro";
 .collection-grid .collection-link:focus-visible{outline:3px solid #789b37;outline-offset:3px;}
 @media(max-width:620px){.collection-grid .tap-preview{height:clamp(210px,54vw,300px);}}
 @media(prefers-reduced-motion:reduce){.collection-grid .collection-link{transition:none;}.collection-grid .collection-link:hover{transform:none;}}
+.product-gallery{width:100%;margin:0 0 16px;border-top:1px solid #e0e6da;padding-top:12px;}
+.product-gallery summary{cursor:pointer;color:#304e29;font-size:13px;font-weight:750;line-height:1.4;}
+.gallery-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;}
+.gallery-thumbs a,.lifestyle-grid a{display:block;border-radius:12px;overflow:hidden;background:#e9eddf;border:1px solid #dce1d8;}
+.gallery-thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;}
+.lifestyle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;}
+.lifestyle-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;}
 </style>

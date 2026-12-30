@@ -1,4 +1,7 @@
 ---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+const lifestylePhoto = ["public/images/products", "runidesigns-site/public/images/products"].some(folder=>existsSync(resolve(process.cwd(),folder,"wooden-nfc-lifestyle.webp"))) ? "/images/products/wooden-nfc-lifestyle.webp" : "/images/products/wooden-nfc-cards.webp";
 const products = [
   "Metal Business Cards",
   "Bamboo Pens",
@@ -183,7 +186,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           <a class="tap-cta" href="/runi-tap/">Discover Runi Tap <span aria-hidden="true">↗</span></a>
         </div>
         <div class="tap-intro-visual tap-lifestyle-photo">
-          <img src="/images/products/wooden-nfc-cards.webp" alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="400" height="225" loading="lazy" decoding="async" />
+          <img src={lifestylePhoto} alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="1600" height="900" loading="lazy" decoding="async" />
         </div>
       </section>
 

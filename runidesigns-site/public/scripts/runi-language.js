@@ -397,6 +397,22 @@ const es = {
   "Runi Tap demo": "Demostración de Runi Tap",
   "Natural wood": "Madera natural"
 };
+Object.assign(es, {
+  "View product gallery": "Ver galería del producto",
+  "Front and back of wooden NFC cards": "Anverso y reverso de tarjetas NFC de madera",
+  "Angled view of engraved wooden cards": "Vista en ángulo de tarjetas de madera grabadas",
+  "Wooden cards on a desk": "Tarjetas de madera sobre un escritorio",
+  "Assembled white Tap Mini display": "Exhibidor Tap Mini blanco ensamblado",
+  "Tap Mini display and removable base": "Exhibidor Tap Mini y base extraíble",
+  "Wooden NFC card and Tap Mini display": "Tarjeta NFC de madera y exhibidor Tap Mini",
+  "Tap Mini and Tap Elevate displays side by side": "Exhibidores Tap Mini y Tap Elevate juntos",
+  "Tap Elevate magnetic base and Tap Mini display": "Base magnética Tap Elevate y exhibidor Tap Mini",
+  "Interchangeable display components": "Componentes intercambiables de los exhibidores",
+  "Smart display components and wooden card": "Componentes de exhibidores inteligentes y tarjeta de madera",
+  "Closer look": "Una mirada más cercana",
+  "Made to connect.": "Hecho para conectar.",
+  "Product photographs illustrate available designs. QR codes shown are examples; availability, colors and NFC integration are confirmed with your quote.": "Las fotografías ilustran los diseños disponibles. Los códigos QR son ejemplos; la disponibilidad, los colores y la integración NFC se confirman en tu cotización."
+});
 const normalize = s => s.replace(/\s+/g," ").trim();
 let lang="en"; try { lang=localStorage.getItem("runi-language")==="es"?"es":"en"; } catch {}
 const sourceText=new WeakMap(), sourceAttrs=new WeakMap();
