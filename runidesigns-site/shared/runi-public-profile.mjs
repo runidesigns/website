@@ -1,3 +1,4 @@
+import {lifecycle,blocked} from "./runi-lifecycle.mjs";
 import {renderProfile,projection,validSlug,vcard} from "./runi-profile.mjs";
 import {profileVisible} from "./runi-membership.mjs";
 export const headers={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff","referrer-policy":"no-referrer"};
@@ -8,7 +9,7 @@ export async function serveProfile(context,publicView=false){
  if(!(publicView?/^[a-f0-9]{32}$/.test(slug):validSlug(slug))||!env.RUNI_DB)return html('<p>This digital profile is currently unavailable.</p>',404);
  try{
  const row=await env.RUNI_DB.prepare(publicView?"SELECT * FROM tap_profiles WHERE showcase_id=?":"SELECT * FROM tap_profiles WHERE slug=?").bind(slug).first();
- if(!profileVisible(row)||publicView&&(!row.showcase_approved||row.membership_status==="expired"||!row.showcase_id))return html('<p>This digital profile is currently unavailable.</p>',404);
+ if(!row||blocked(await lifecycle(env.RUNI_DB,"profile",row.slug))||publicView&&blocked(await lifecycle(env.RUNI_DB,"showcase",row.slug))||!profileVisible(row)||publicView&&(!row.showcase_approved||row.membership_status==="expired"||!row.showcase_id))return html('<p>This digital profile is currently unavailable.</p>',404);
  const p=projection(JSON.parse(row.content_json),publicView);
  if(!p)return html('<p>This digital profile is currently unavailable.</p>',404);
  const url=new URL(request.url),asset=url.searchParams.get("asset");

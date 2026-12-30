@@ -1,3 +1,4 @@
+import {lifecycle} from "./runi-lifecycle.mjs";
 import {normalizeProfile,projection} from "./runi-profile.mjs";
 // Existing custom cards retain their original templates, URLs and vCards.
 const specs=Object.freeze({
@@ -40,7 +41,7 @@ export const legacyImage=id=>id==="founder"?"/images/runi-wordmark-black.svg":"/
 export async function fullLegacy(db,id){
  const old=await readLegacy(db,id),row=db&&await db.prepare("SELECT value FROM tap_settings WHERE key=?").bind("legacy_full_"+id).first();
  const full=row?JSON.parse(row.value):null;
- return {...old,profile:full?.profile||originalLegacyProfile(old),published:!!full,tapPublished:full?full.tapPublished!==false:false,approved:full?!!full.approved:id==="founder"&&old.content.listed,showcaseId:full?.showcaseId||null,showcaseUrl:id==="founder"?old.showcaseUrl:full?.showcaseId?"/showcase/"+full.showcaseId+"/":null,imageKey:full?.imageKey||null,useOriginalImage:full?full.useOriginalImage===true:true,type:id==="mundo"&&(full?full.complimentary:old.content.complimentary)?"complimentary":old.id==="mundo"?"legacy":old.type};
+ return {...old,lifecycle:db?(await lifecycle(db,"legacy",id))?.state||"":"",showcaseLifecycle:db?(await lifecycle(db,"legacy-showcase",id))?.state||"":"",profile:full?.profile||originalLegacyProfile(old),published:!!full,tapPublished:full?full.tapPublished!==false:false,approved:full?!!full.approved:id==="founder"&&old.content.listed,showcaseId:full?.showcaseId||null,showcaseUrl:id==="founder"?old.showcaseUrl:full?.showcaseId?"/showcase/"+full.showcaseId+"/":null,imageKey:full?.imageKey||null,useOriginalImage:full?full.useOriginalImage===true:true,type:id==="mundo"&&(full?full.complimentary:old.content.complimentary)?"complimentary":old.id==="mundo"?"legacy":old.type};
 }
 export async function fullLegacyDirectory(db){return Promise.all(legacyIds.map(id=>fullLegacy(db,id)));}
-export function legacyPublicRecord(rec){return rec.published&&rec.approved?projection(rec.profile,true):null;}
+export function legacyPublicRecord(rec){return !["archived","deleted"].includes(rec.lifecycle)&&!["archived","deleted"].includes(rec.showcaseLifecycle)&&rec.published&&rec.approved?projection(rec.profile,true):null;}

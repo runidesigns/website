@@ -20,6 +20,7 @@ export async function onRequest(context){
   return new Response("Digital profile temporarily unavailable.",{status:503,headers:noStore});
  }
  if(opaque&&path!=="/showcase/"+rec.showcaseId)return context.next();
+ const hidden=["archived","deleted"].includes(rec.lifecycle)||["archived","deleted"].includes(rec.showcaseLifecycle);if(!directory&&(["archived","deleted"].includes(rec.lifecycle)||showcase&&hidden))return new Response("This digital profile is currently unavailable.",{status:404,headers:noStore});
  if(rec.published&&!directory&&(showcase||rec.tapPublished)){if(vcf){if(!rec.profile.saveContact)return new Response(null,{status:404,headers:noStore});const u=new URL(request.url);u.searchParams.set("asset","contact");return serveLegacy({...context,request:new Request(u,request)},rec,false);}return serveLegacy(context,rec,showcase);}
  if(showcase&&!rec.content.listed)return new Response("This showcase is currently unavailable.",{status:404,headers:{...noStore,"x-robots-tag":"noindex"}});
  const res=await context.next();
@@ -27,7 +28,7 @@ export async function onRequest(context){
  const c=rec.content,r=new HTMLRewriter();
  const text=(selector,value)=>r.on(selector,{element:e=>e.setInnerContent(value)});
  const href=(selector,value)=>r.on(selector,{element:e=>e.setAttribute("href",value)});
- if(directory){if(rec.published||!c.listed)r.on("#founder-showcase-tile",{element:e=>e.remove()});}
+ if(directory){if(hidden||rec.published||!c.listed)r.on("#founder-showcase-tile",{element:e=>e.remove()});}
  else if(rec.saved){
   if(founder){text(".profile .eyebrow",c.headline);text(".profile .introduction",c.bio);href('.quick-actions a[href="https://www.instagram.com/runidesignsllc/"]',c.instagram);href('.quick-actions a[href="https://shoprunidesigns.etsy.com/"]',c.store);}
   if(mundo){text(".identity-copy .eyebrow",c.headline);text(".identity-copy .intro",c.bio);text(".identity-copy .translation",c.translation);}

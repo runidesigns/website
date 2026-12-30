@@ -1,3 +1,4 @@
+import {lifecycle,blocked,orderCanRemove,confirmed,saveLifecycle} from "./runi-lifecycle.mjs";
 import {prepareAdminProfile,replaceImage,legacyTapChange} from "./runi-admin-profile.mjs";
 import {fullLegacyDirectory,fullLegacy,legacyImage,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
 import {checkout,activate,billingPortal,testBillingEnabled} from "./runi-stripe.mjs";
@@ -37,19 +38,56 @@ export async function portal(context,role){
   const orders=admin?await rowList(db.prepare("SELECT * FROM tap_orders ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_orders WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const requests=admin?await rowList(db.prepare("SELECT * FROM tap_requests ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_requests WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const designs=admin?await rowList(db.prepare("SELECT id,slug,description,approved_at FROM tap_designs ORDER BY approved_at DESC LIMIT 250")):await rowList(db.prepare("SELECT d.id,d.slug,d.description,d.approved_at FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE a.owner_email=? ORDER BY d.approved_at DESC").bind(actor.email));
-  const profiles=await Promise.all(ps.map(async p=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email,hasImage:!!p.image_key}:{})})));
-  const cleanOrders=orders.map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email}:{})}));
+  const rows=await Promise.all(ps.map(async p=>({p,life:await lifecycle(db,"profile",p.slug),show:await lifecycle(db,"showcase",p.slug)})));
+  const profiles=await Promise.all(rows.filter(x=>admin?x.life?.state!=="deleted":!blocked(x.life)).map(async ({p,life,show})=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email,hasImage:!!p.image_key,lifecycle:life?.state||"",showcaseLifecycle:show?.state||""}:{})})));
+  const cleanOrders=orders.filter(o=>admin||o.status!=="archived").map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email,payment_id,checkout_session_id})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email,canDelete:orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),canArchive:status==="completed"||orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id})}:{})}));
   const cleanRequests=requests.map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
-  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:(await fullLegacyDirectory(db)).map(({imageKey,...p})=>({...p,hasImage:!!imageKey,originalImage:p.useOriginalImage?legacyImage(p.id):null})),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
+  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:(await fullLegacyDirectory(db)).filter(p=>p.lifecycle!=="deleted").map(({imageKey,...p})=>({...p,hasImage:!!imageKey,originalImage:p.useOriginalImage?legacyImage(p.id):null})),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
  }
  if(request.method!=="POST"||!sameOrigin(request))return reply({ok:false,error:"Request not allowed."},403);
  const max=admin?2200000:100000;if(Number(request.headers.get("content-length")||0)>max)return reply({ok:false,error:"Request too large."},413);
  const raw=await request.text();if(raw.length>max)return reply({ok:false,error:"Request too large."},413);
  const body=JSON.parse(raw),act=body.action;
  if(!admin&&!await verifyHuman(request,env,body.token))return reply({ok:false,error:"Complete human verification."},400);
+ if(admin&&act==="lifecycle"){
+   const kind=body.kind,target=clean(body.id,100),op=body.operation,reason=clean(body.reason,500);
+   if(!target||!reason||!confirmed(kind,target,op,body))return reply({ok:false,error:"Enter a reason and confirm the exact action and record identifier."},400);
+   const prev=await lifecycle(db,kind,target),time=now();
+   if(op==="restore"&&prev?.state!=="archived"||op!=="restore"&&prev?.state==="deleted")return reply({ok:false,error:"This record cannot be changed."},409);
+   let slug=null,statements=[],value={state:op==="restore"?"restored":op==="delete"?"deleted":"archived",at:time,reason};
+   if(kind==="order"){
+    const o=await db.prepare("SELECT * FROM tap_orders WHERE id=?").bind(target).first();if(!o)return reply({ok:false,error:"Order not found."},404);slug=o.slug;
+    if(op==="delete"){
+     if(!orderCanRemove(o)||await db.prepare("SELECT id FROM tap_designs WHERE original_order_id=?").bind(target).first())return reply({ok:false,error:"Only unpaid, unapproved orders with no checkout or approved design can be deleted."},409);
+     statements.push(db.prepare("DELETE FROM tap_orders WHERE id=? AND status=? AND payment_id IS NULL AND checkout_session_id IS NULL AND approved_at IS NULL AND design_id IS NULL").bind(target,o.status));
+    }else if(op==="archive"){
+     if(o.status!=="completed"&&!orderCanRemove(o))return reply({ok:false,error:"Complete the order or resolve its approval and payment before archiving."},409);
+     value.previousStatus=o.status;statements.push(db.prepare("UPDATE tap_orders SET status='archived',updated_at=? WHERE id=? AND status=?").bind(time,target,o.status));
+    }else{
+     if(o.status!=="archived"||!["new","under_review","awaiting_approval","completed"].includes(prev.previousStatus))return reply({ok:false,error:"Order cannot be restored."},409);
+     statements.push(db.prepare("UPDATE tap_orders SET status=?,updated_at=? WHERE id=? AND status='archived'").bind(prev.previousStatus,time,target));
+    }
+   }else if(kind==="profile"||kind==="showcase"){
+    const p=await profileFor(target);if(!p)return reply({ok:false,error:"Profile not found."},404);slug=p.slug;
+    if(kind==="profile"){
+     if(op!=="restore"&&(p.stripe_subscription_id||["active","canceling","grace"].includes(p.membership_status)||await db.prepare("SELECT id FROM tap_orders WHERE slug=? AND (payment_id IS NOT NULL OR checkout_session_id IS NOT NULL OR status IN ('awaiting_payment','paid','in_production','ready')) LIMIT 1").bind(target).first()))return reply({ok:false,error:"Resolve membership billing and paid or payable orders before removing this profile."},409);
+     if(op==="restore")statements.push(db.prepare("UPDATE tap_profiles SET visibility_override='auto',updated_at=? WHERE slug=?").bind(time,target));
+     else if(op==="delete")statements.push(db.prepare("UPDATE tap_profiles SET content_json=NULL,image_key=NULL,visibility_override='inactive',showcase_approved=0,content_deleted_at=?,updated_at=? WHERE slug=?").bind(time,time,target));
+     else statements.push(db.prepare("UPDATE tap_profiles SET visibility_override='inactive',showcase_approved=0,updated_at=? WHERE slug=?").bind(time,target));
+    }else{
+     if(op==="delete"&&p.content_json){const current=JSON.parse(p.content_json),next=normalizeProfile({...rawProfile(current),showcase:{enabled:false}});statements.push(db.prepare("UPDATE tap_profiles SET content_json=?,showcase_approved=0,updated_at=? WHERE slug=?").bind(JSON.stringify(next),time,target));}
+     else statements.push(db.prepare("UPDATE tap_profiles SET showcase_approved=0,updated_at=? WHERE slug=?").bind(time,target));
+    }
+   }else{
+    if(!legacyIds.includes(target))return reply({ok:false,error:"Existing profile not found."},404);
+    if(kind==="legacy"&&op==="delete")return reply({ok:false,error:"Existing custom pages are permanently reserved; archive them instead."},409);
+   }
+   await db.batch([...statements,saveLifecycle(db,kind,target,value),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor.email,"admin-"+op,JSON.stringify({kind,target,reason,previous:prev?.state||null}),time)]);
+   return reply({ok:true});
+ }
  if(admin&&act==="legacy-full"){
    if(!legacyIds.includes(body.id))return reply({ok:false,error:"Unknown existing profile."},400);
-   const p=await fullLegacy(db,body.id),reason=clean(body.reason,500),internal=p.id==="founder";let next,imageKey;
+   const p=await fullLegacy(db,body.id);if(["archived","deleted"].includes(p.lifecycle))return reply({ok:false,error:"Restore this profile before editing."},409);if(body.approved===true&&["archived","deleted"].includes(p.showcaseLifecycle))return reply({ok:false,error:"Restore or recreate this Showcase listing first."},409);const reason=clean(body.reason,500),internal=p.id==="founder";let next,imageKey;
    try{next=prepareAdminProfile(body.profile,p.profile,body.approved,reason,body.confirmed===true,internal,p.approved,body.image?.mode==="replace");if(!p.tapPublished&&body.confirmTemplate!==true&&legacyTapChange(p.profile,next,body.image))throw Error("Confirm the updated Tap template before saving changes to the existing NFC card. Showcase-only changes do not require conversion.");imageKey=await replaceImage(env,p.imageKey,body.image);}catch(e){return reply({ok:false,error:e.message},400);}
    const value={profile:next,tapPublished:p.tapPublished||body.confirmTemplate===true,approved:body.approved,showcaseId:p.showcaseId||(p.id==="mundo"?crypto.randomUUID().replace(/-/g,""):null),imageKey,useOriginalImage:(!body.image||body.image.mode==="keep")&&p.useOriginalImage,complimentary:p.id==="mundo"&&body.complimentary===true};
    await db.batch([db.prepare("INSERT INTO tap_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("legacy_full_"+p.id,JSON.stringify(value)),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),null,actor.email,"legacy-full-edit",JSON.stringify({id:p.id,approved:value.approved,reason,confirmed:body.confirmed===true,imageChanged:body.image?.mode==="replace"}),now())]);return reply({ok:true});
@@ -68,6 +106,8 @@ export async function portal(context,role){
  const p=body.slug?await profileFor(body.slug):null;
  if(!p&&!(!body.slug&&["checkout","order","approve-proof"].includes(act)))return reply({ok:false,error:"Profile not found."},404);
  const id=crypto.randomUUID(),time=now();
+ if(p&&blocked(await lifecycle(db,"profile",p.slug))&&!["billing","order","approve-proof"].includes(act))return reply({ok:false,error:"This profile is archived or deleted."},409);
+ if(p&&(body.approved===true||act==="showcase"&&body.value===true)&&blocked(await lifecycle(db,"showcase",p.slug)))return reply({ok:false,error:"Restore the Showcase listing before publishing."},409);
  if(!admin){
   if(act==="checkout")return reply({ok:true,...await checkout(env,request,actor,body,p)});
   if(act==="billing")return reply({ok:true,...await billingPortal(env,request,p)});
