@@ -1,4 +1,7 @@
 const es = {
+  "View showcase ↗":"Ver vitrina ↗",
+  "Our own founder’s digital business card.":"La tarjeta digital de nuestro fundador.",
+  "more":"más",
   "Upload your logo (required)":"Sube tu logotipo (obligatorio)",
   "A logo file is required for engraving. One upload covers both sides when both use the same logo.":"Se requiere un archivo del logotipo para el grabado. Una sola carga sirve para ambos lados cuando usan el mismo logotipo.",
   "Choose the front and back engraving options.":"Elige las opciones de grabado del frente y reverso.",

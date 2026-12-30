@@ -70,3 +70,23 @@ export function vcard(p){
   const phones=[...new Map(["call","text"].map(k=>p.links?.[k]?.value).filter(Boolean).map(phone=>[phone.replace(/\D/g,""),phone])).values()];
   return ["BEGIN:VCARD","VERSION:3.0","FN:"+v(p.name||p.business||"Contact"),...(p.business?["ORG:"+v(p.business)]:[]),...(p.title?["TITLE:"+v(p.title)]:[]),...phones.map(phone=>"TEL;TYPE=CELL:"+v(phone)),...(p.links?.email?["EMAIL:"+v(p.links.email.value)]:[]),...(p.links?.website?["URL:"+v(p.links.website.href)]:[]),...(p.address?["ADR:;;"+v(p.address)+";;;;"]:[]),"END:VCARD"].join("\r\n")+"\r\n";
 }
+
+// Directory previews are derived exclusively from the public projection.
+// Never return actual link destinations, contact values, or the NFC slug.
+export function showcaseThumbnail(p){
+  const c=p.palette||defaultPalette;
+  const palette=hex(c.bg)&&hex(c.accent)?{bg:c.bg,accent:c.accent,ink:bestInk(c.bg),buttonInk:bestInk(c.accent)}:{...defaultPalette};
+  const labels=[];
+  if(p.save===true)labels.push({label:"Save My Contact",primary:true});
+  const keys=[...(p.save===true?["email","whatsapp"]:["call","text","email","whatsapp"]),"website","services","menu","portfolio","store","appointments","quote","payment","reviews","custom","instagram","facebook","tiktok","linkedin","youtube","x","snapchat","threads","pinterest"];
+  for(const key of keys){if(p.links?.[key])labels.push({label:clean(p.links[key].label,40)});}
+  return {name:p.name||p.business||"",subtitle:p.title||(p.name&&p.business?p.business:"")||p.category||"",palette,imageMode:p.imageMode==="photo"?"photo":"logo",imagePlacement:p.showImage?imagePlacement(p.imagePlacement):imagePlacement(),actions:labels.slice(0,4),more:Math.max(0,labels.length-4)};
+}
+export function renderShowcaseThumbnail(p,image=""){
+  const c=p.palette||defaultPalette,color=k=>hex(c[k])?c[k]:defaultPalette[k],position=imagePlacement(p.imagePlacement);
+  const initials=String(p.name||"").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+  const avatar=image?'<span class="showcase-avatar-frame" style="--thumb-scale:'+(position.scale/100)+';--thumb-x:'+position.x+'%;--thumb-y:'+position.y+'%"><img src="'+esc(image)+'" alt="" loading="lazy" decoding="async"></span>':esc(initials);
+  const buttons=(Array.isArray(p.actions)?p.actions:[]).slice(0,4).map(a=>'<span class="showcase-mini-action'+(a.primary?' showcase-mini-primary':'')+'">'+esc(a.label)+'<span aria-hidden="true">'+(a.primary?'+':'↗')+'</span></span>').join("");
+  const more=Number.isInteger(p.more)&&p.more>0?'<span class="showcase-mini-more">+'+p.more+' <span>more</span></span>':"";
+  return '<div class="showcase-mini" style="--thumb-bg:'+color("bg")+';--thumb-ink:'+color("ink")+';--thumb-accent:'+color("accent")+';--thumb-button-ink:'+color("buttonInk")+'"><span class="showcase-avatar'+(p.imageMode==="photo"?' showcase-photo':'')+'">'+avatar+'</span><strong class="showcase-mini-name">'+esc(p.name)+'</strong>'+(p.subtitle?'<span class="showcase-mini-subtitle">'+esc(p.subtitle)+'</span>':"")+'<div class="showcase-mini-actions">'+buttons+more+'</div><span class="showcase-mini-brand">runitap.</span></div>';
+}

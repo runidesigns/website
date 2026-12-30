@@ -1,16 +1,67 @@
 ---
 import TapLayout from "../../../layouts/TapLayout.astro";
+import {renderShowcaseThumbnail} from "../../../../shared/runi-profile.mjs";
+const founder={name:"Brian Estevez",subtitle:"Founder · Designer",palette:{bg:"#151515",ink:"#f7f5ef",accent:"#d8f36a",buttonInk:"#18231e"},imageMode:"logo",actions:[{label:"Request a Custom Quote"},{label:"View Our Work"},{label:"Instagram"},{label:"Etsy Store"}],more:2};
 ---
 <TapLayout title="Client showcase" description="Discover businesses featured with their permission by Runi Tap.">
 <div class="tap-wrap"><p class="tap-eyebrow">Featured businesses</p><h1>Real connections.</h1><p class="tap-lede">Discover businesses that choose to share their brand and selected information with the Runi Tap community.</p>
-<div class="tap-grid tap-section" id="showcase-directory"><article class="tap-panel"><div class="tap-preview runi-showcase"><img src="/images/runi-wordmark-black.svg" alt="Runi Designs" /></div><h3>Runi Designs</h3><p>Our own founder’s digital business card.</p><a class="tap-btn" href="/runi-tap/showcase/runi-designs/">View digital card ↗</a></article></div>
+<div class="showcase-grid tap-section" id="showcase-directory">
+  <article class="tap-panel showcase-tile"><a class="showcase-tile-link" href="/runi-tap/showcase/runi-designs/">
+    <div class="showcase-thumbnail" aria-hidden="true" set:html={renderShowcaseThumbnail(founder,"/images/runi-wordmark-black.svg")}/>
+    <div class="showcase-tile-info"><h3>Runi Designs</h3><p>Our own founder’s digital business card.</p><span class="tap-btn outline">View showcase ↗</span></div>
+  </a></article>
+</div>
 <section class="tap-section"><h2>Your brand could be next.</h2><p class="tap-lede">Showcase participation is optional. Public listings show only the information you specifically approve; your full contact profile remains unlisted.</p><div class="tap-actions"><a class="tap-btn lime" href="/runi-tap/customize/?tier=connect">Get your digital card</a><a class="tap-btn outline" href="/runi-tap/examples/">Explore demos</a></div></section></div>
 </TapLayout>
 <script>
+import {renderShowcaseThumbnail} from "../../../../shared/runi-profile.mjs";
 async function showDirectory(){
- try{const response=await fetch("/api/tap/showcase",{cache:"no-store"});if(!response.ok)return;const {entries}=await response.json();const root=document.getElementById("showcase-directory");if(!root)return;
- for(const entry of entries){if(typeof entry.url!=="string"||!entry.url.startsWith("/runi-tap/showcase/"))continue;const card=document.createElement("article");card.className="tap-panel";const hero=document.createElement("div");hero.className="tap-preview runi-showcase";if(entry.image){const img=document.createElement("img");img.src=entry.image;img.alt="";img.loading="lazy";hero.append(img);}else{const initials=document.createElement("strong");initials.textContent=String(entry.name).split(/\s+/).slice(0,2).map((n:string)=>n[0]).join("").toUpperCase();hero.append(initials);}const title=document.createElement("h3");title.textContent=entry.name;const description=document.createElement("p");description.textContent=[entry.category,entry.description].filter(Boolean).join(" · ");const a=document.createElement("a");a.className="tap-btn";a.href=entry.url;a.textContent="View showcase ↗";card.append(hero,title,description,a);root.append(card);}
- }catch{}
-}showDirectory();
+ try{
+  const response=await fetch("/api/tap/showcase",{cache:"no-store"});if(!response.ok)return;
+  const {entries}=await response.json();const root=document.getElementById("showcase-directory");if(!root||!Array.isArray(entries))return;
+  for(const entry of entries){
+    if(typeof entry.url!=="string"||!/^\/runi-tap\/showcase\/[a-f0-9]{32}\/$/.test(entry.url)||!entry.preview)continue;
+    const card=document.createElement("article");card.className="tap-panel showcase-tile";
+    const a=document.createElement("a");a.className="showcase-tile-link";a.href=entry.url;
+    const thumb=document.createElement("div");thumb.className="showcase-thumbnail";thumb.setAttribute("aria-hidden","true");
+    thumb.innerHTML=renderShowcaseThumbnail(entry.preview,entry.image===entry.url+"?asset=image"?entry.image:"");
+    const info=document.createElement("div");info.className="showcase-tile-info";
+    const title=document.createElement("h3");title.textContent=entry.name;
+    const description=document.createElement("p");description.textContent=[entry.category,entry.description].filter(Boolean).join(" · ");
+    const cta=document.createElement("span");cta.className="tap-btn outline";cta.textContent="View showcase ↗";
+    info.append(title,description,cta);a.append(thumb,info);card.append(a);root.append(card);
+  }
+  document.dispatchEvent(new Event("runi:showcase-loaded"));
+ }catch{/* Keep the founder card available. */}
+}
+showDirectory();
 </script>
-<style>.runi-showcase img{width:80%;max-width:220px;max-height:170px;object-fit:contain}.runi-showcase strong{font-size:42px;color:#18231e}</style>
+<style is:global>
+.tap-site .showcase-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch}
+.tap-site .showcase-tile{padding:24px;min-width:0;transition:box-shadow 180ms ease,border-color 180ms ease,transform 180ms ease}
+.tap-site .showcase-tile:hover{border-color:#a9b69d;box-shadow:0 12px 30px #18231e12;transform:translateY(-3px)}
+.tap-site .showcase-tile-link{display:flex;flex-direction:column;height:100%;gap:0;color:inherit;text-decoration:none;border-radius:18px}
+.showcase-thumbnail{min-width:0}
+.showcase-mini{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:9px;padding:23px 14px 16px;background:var(--thumb-bg);color:var(--thumb-ink);border-radius:20px;min-height:325px;text-align:center;box-shadow:0 8px 24px #18231e13;overflow:hidden;overflow-wrap:anywhere}
+.showcase-avatar{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;flex:none;width:54px;height:54px;border-radius:50%;border:1px solid var(--thumb-accent);font-size:16px;font-weight:800}
+.showcase-avatar:has(img){background:#fff}
+.showcase-avatar-frame{position:absolute;inset:18%;transform:translate(var(--thumb-x),var(--thumb-y)) scale(var(--thumb-scale));transform-origin:center}
+.showcase-avatar-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.showcase-photo .showcase-avatar-frame{inset:0}.showcase-photo img{object-fit:cover}
+.showcase-mini-name{font-size:19px;font-weight:750;letter-spacing:-.03em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.showcase-mini-subtitle{font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.showcase-mini-actions{display:grid;gap:7px;width:100%;margin-top:3px;min-width:0}
+.showcase-mini-action{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--thumb-accent);padding:8px 9px;min-height:34px;border-radius:9px;font-size:11px;font-weight:600;text-align:left;line-height:1.3}
+.showcase-mini-primary{background:var(--thumb-accent);color:var(--thumb-button-ink);font-weight:750}
+.showcase-mini-more{font-size:10px;text-align:center}
+.showcase-mini-brand{font-size:17px;letter-spacing:-.08em;font-weight:900;font-style:italic;margin-top:auto;padding-top:5px}
+.tap-site .showcase-tile-info{display:flex;flex-direction:column;flex:1;align-items:flex-start}
+.tap-site .showcase-tile-info h3{overflow-wrap:anywhere}
+.tap-site .showcase-tile-info p{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:8px 0 18px}
+.tap-site .showcase-tile-info .tap-btn{margin-top:auto;font-size:14px}
+.tap-site .showcase-tile-link:hover .tap-btn{background:#18231e;color:#f7f5ef}
+@media(max-width:1100px){.tap-site .showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tap-site .showcase-tile{padding:18px}}
+@media(max-width:850px){.tap-site .showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.tap-site .showcase-grid{grid-template-columns:1fr}.tap-site .showcase-tile{max-width:400px;width:100%}}
+@media(prefers-reduced-motion:reduce){.tap-site .showcase-tile{transition:none}.tap-site .showcase-tile:hover{transform:none}}
+</style>
