@@ -62,7 +62,7 @@ export function startPortal(){
  function currentView(){return publicMode?publicPreview():projection(normalizeProfile({...draft,showcase:{enabled:false}}));}
  function activate(el,key,label){
   if(!el)return;el.dataset.veEdit=key;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","Edit "+label);el.title="Edit "+label;el.classList.toggle("ve-selected",selected===key);
-  el.addEventListener("click",e=>{e.preventDefault();open(key);});
+  el.addEventListener("click",e=>{e.preventDefault();open(key);if(window.matchMedia("(max-width:700px)").matches)tools.scrollIntoView({block:"start",behavior:"smooth"});});
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key);inspector.querySelector("input,select,textarea,button")?.focus();}});
  }
  function draw(){
@@ -120,6 +120,7 @@ export function startPortal(){
   for(const k of ["call","text","email","whatsapp"]){const btn=button((slotByKey[k].label)+(has(k)?" · "+draft.links[k]:" · Add"),()=>open(k));btn.classList.add("ve-contact-field");root.append(btn);}
  }
  function settingsControls(root){
+  if(has("category")&&included("category"))root.append(button("Business category · "+draft.category,()=>open("category")));
   if(publicMode){
    toggle(root,"Enable Showcase participation",draft.showcase.enabled,v=>{draft.showcase.enabled=v;if(!v)approved=false;changed();open("settings");});
    toggle(root,"Approve and publish listing",approved,v=>{approved=v;if(v)draft.showcase.enabled=true;changed();open("settings");});
@@ -138,7 +139,7 @@ export function startPortal(){
   if(key==="theme")colors(inspector);else if(key==="image")imageControls(inspector);else if(key==="contact")contactControls(inspector);else if(key==="settings")settingsControls(inspector);
   else{
    const isField=key in fieldsByKey;const update=v=>{if(isField)draft[key]=v;else draft.links[key]=v;if(v.trim())include(key);changed();};
-   if(publicMode)inspector.append(node("p","Editing a value updates the shared Tap information as well. Remove from Showcase to hide it publicly without deleting it."));
+   if(publicMode){inspector.append(node("p","Editing a value updates the shared Tap information as well. Remove from Showcase to hide it publicly without deleting it."));if(["call","text"].includes(key)&&draft.saveContact!==false&&!draft.showcase.save)inspector.append(node("p","This phone number is only visible in the public contact download when public Save My Contact is enabled."));}
    if(key==="category"){const [l,i]=select("Business category",[["","Choose category"],...businessCategories.map(c=>[c,c])],draft.category||"");i.addEventListener("change",()=>update(i.value));inspector.append(l);}
    else line(inspector,isField?fieldsByKey[key]:slotByKey[key].label,isField?(key==="bio"?"textarea":"text"):slotByKey[key].type==="url"?"url":slotByKey[key].type==="email"?"email":"tel",isField?draft[key]:draft.links[key],update);
    if(key==="custom")line(inspector,"Button label","text",draft.customLabel,v=>{draft.customLabel=v;changed();});
