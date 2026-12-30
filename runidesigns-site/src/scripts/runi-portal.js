@@ -24,38 +24,149 @@ export function startPortal(){
  function table(root,headers,rows){const wrap=node("div",null,"admin-table-wrap"),t=node("table",null,"admin-table"),head=node("thead"),tr=node("tr");for(const h of headers){const th=node("th",h);th.scope="col";tr.append(th);}head.append(tr);t.append(head);const body=node("tbody");for(const row of rows){const r=node("tr");for(const val of row){const td=node("td");if(val instanceof Node)td.append(val);else td.textContent=String(val??"—");r.append(td);}body.append(r);}t.append(body);wrap.append(t);root.append(wrap);}
  function quoteDetails(id,root){const d=node("details"),content=node("div",null,"admin-detail");content.textContent="Open to load customer specifications.";add(d,node("summary","Customer details and design specifications"),content);let loaded=false;d.addEventListener("toggle",async()=>{if(!d.open||loaded)return;content.textContent="Loading…";try{const r=await fetch(endpoint+"?action=quote&id="+encodeURIComponent(id),{cache:"no-store",headers:{"X-Requested-With":"XMLHttpRequest"}});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||"Quote unavailable.");const q=j.quote;content.textContent=[q.name,q.email,q.phone,q.deadline?"Needed by: "+q.deadline:"",q.message,q.artworkName?"Artwork: "+q.artworkName:"No original logo uploaded."].filter(Boolean).join("\n");loaded=true;}catch(e){content.textContent=e.message||"Quote unavailable.";}});root.append(d);}
  function challenge(){if(admin)return;const human=$("portal-human");human.hidden=false;const render=()=>{if(!window.turnstile||widget!==null||!root.dataset.sitekey)return false;widget=window.turnstile.render("#portal-turnstile",{sitekey:root.dataset.sitekey,action:"portal-request",callback:t=>token=t,"expired-callback":()=>token="","error-callback":()=>token=""});return true;};if(!render()){let tries=0;const timer=setInterval(()=>{if(render()||++tries>40)clearInterval(timer);},250);}}
- async function call(payload){if(!admin&&!token){status.textContent="Complete human verification before submitting."; $("portal-human").scrollIntoView({behavior:"smooth"});return;}try{status.textContent="Saving…";const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","X-Requested-With":"XMLHttpRequest"},body:JSON.stringify({...payload,token})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||"Request failed.");if(j.url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url)){location.assign(j.url);return;}await load("Saved.");}catch(e){status.textContent=e.message||"Request failed.";}finally{if(!admin){token="";if(widget!==null)window.turnstile?.reset(widget);}}}
+ async function call(payload){if(!admin&&!token){status.textContent="Complete human verification before submitting."; $("portal-human").scrollIntoView({behavior:"smooth"});return;}try{status.textContent="Saving…";const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","X-Requested-With":"XMLHttpRequest"},body:JSON.stringify({...payload,token})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||"Request failed.");if(j.url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url)){location.assign(j.url);return;}await load("Saved.");return true;}catch(e){status.textContent=e.message||"Request failed.";return false;}finally{if(!admin){token="";if(widget!==null)window.turnstile?.reset(widget);}}}
  function button(label,fn){const b=node("button",label,"tap-btn outline");b.type="button";b.addEventListener("click",async()=>{if(b.disabled)return;b.disabled=true;try{await fn();}finally{b.disabled=false;}});return b;}
  function link(label,href){const a=node("a",label,"tap-btn outline");a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;}
  function proof(id,kind){const p=node("div",null,"portal-proof");for(const side of ["front","back"]){const img=node("img");img.src=endpoint+"?action="+kind+"&id="+encodeURIComponent(id)+"&side="+side;img.alt=side+" of card design";img.loading="lazy";if(admin){const fig=node("figure"),caption=node("figcaption",side==="front"?"Front engraving":"Back engraving"),download=node("a","Download PNG","tap-btn outline");download.href=img.src;download.download="card-"+side+".png";add(fig,img,caption,link("View full size",img.src),download);p.append(fig);}else p.append(img);}return p;}
- function fullEditor(p,isLegacy=false){
+ function fullEditor(p,isLegacy=false,publicMode=false){
  const content=isLegacy?p.profile:p.content;
- const d=node("details");d.append(node("summary","Edit Tap & Showcase"));if(!content){d.append(node("p","No retained content."));return d;}
- const form=node("div"),f={},links={},publicFields={},publicLinks={};d.append(form);
- form.append(node("h3","Identity & contact"));
- for(const [k,label] of Object.entries(fields)){const [l,i]=k==="category"?select(label,[["","Select category"],...businessCategories.map(c=>[c,c])],content[k]||""):input(label,k==="bio"?"textarea":"text",content[k]||"");f[k]=i;form.append(l);}
- for(const [k,label,type] of slots){const [l,i]=input(label,type==="url"?"url":type==="email"?"email":"tel",content.links?.[k]?.value||"");links[k]=i;form.append(l);}
- const [cl,custom]=input("Custom link label","text",content.links?.custom?.label||"");
- const [sl,save]=checkbox("Include Save My Contact",content.saveContact!==false);
- const [bl,bg]=input("Tap background","color",content.palette.bg),[al,accent]=input("Tap accent","color",content.palette.accent);
- const [ml,mode]=select("Image style",[["logo","Logo"],["photo","Photo"]],content.imageMode);
- const [zl,z]=input("Image size (%)","number",String(content.imagePlacement?.scale??100)),[xl,x]=input("Left / right","number",String(content.imagePlacement?.x??0)),[yl,y]=input("Up / down","number",String(content.imagePlacement?.y??0));z.min="50";z.max="180";x.min=y.min="-35";x.max=y.max="35";
- let image={mode:"keep"},original=isLegacy?(p.hasImage?endpoint+"?action=profile-image&legacy="+encodeURIComponent(p.id):p.originalImage||""):(p.hasImage?endpoint+"?action=profile-image&id="+encodeURIComponent(p.slug):""),imageSrc=original,processing=false;
- const img=node("img");img.alt="Current profile image";img.style.cssText="width:96px;height:96px;object-fit:contain;background:#f7f5ef;border-radius:12px";const syncImage=()=>{img.hidden=!imageSrc;if(imageSrc)img.src=imageSrc;else img.removeAttribute("src");};syncImage();
- const [fl,file]=input("Replace logo or photo (PNG/JPG)","file");file.accept="image/png,image/jpeg";
- const imageStatus=node("p","");file.addEventListener("change",async()=>{const chosen=file.files?.[0];if(!chosen)return;processing=true;try{if(!["image/png","image/jpeg"].includes(chosen.type)||chosen.size>10000000)throw Error("Choose a PNG or JPG under 10 MB.");const bitmap=await createImageBitmap(chosen);const ratio=Math.min(1,600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const data=canvas.toDataURL("image/png");if(data.length>2000000)throw Error("Image too large after conversion.");image={mode:"replace",data};imageSrc=data;syncImage();imageStatus.textContent="New image ready to save.";}catch(e){imageStatus.textContent=e.message;}finally{processing=false;file.value="";}});
- add(form,cl,sl,node("h3","Tap theme & image"),bl,al,ml,img,fl,button("Remove image",()=>{image={mode:"remove"};imageSrc="";syncImage();}),button("Keep original image",()=>{image={mode:"keep"};imageSrc=original;syncImage();}),imageStatus,zl,xl,yl);
- const pub=content.showcase||{},[el,en]=checkbox("Enable Showcase participation",pub.enabled),[pl,publish]=checkbox("Approve and publish listing",isLegacy?p.approved:p.showcaseApproved);
- form.append(node("h3","Public Showcase"),node("p","Choose exactly what may be visible publicly. Private contact information stays hidden unless selected. Publishing also requires an active Connect profile."),el,pl);
- for(const [k,label] of Object.entries(fields)){const [l,i]=checkbox("Show "+label,pub.fields?.includes(k));publicFields[k]=i;form.append(l);}
- for(const [k,label] of slots){const [l,i]=checkbox("Show "+label,pub.links?.includes(k));publicLinks[k]=i;form.append(l);}
- const [il,im]=checkbox("Show profile image",pub.image),[vl,vc]=checkbox("Allow saving public contact",pub.save),[tl,theme]=checkbox("Use separate Showcase colors",!!pub.palette),[pbl,pbg]=input("Showcase background","color",pub.palette?.bg||content.palette.bg),[pal,pac]=input("Showcase accent","color",pub.palette?.accent||content.palette.accent),[rl,reason]=input("Customer authorization / reason","textarea"),[col,confirmed]=checkbox("I confirm the customer authorized this public information and image.",false);
- add(form,il,vl,tl,pbl,pal,rl,col);
- const [compl,complimentary]=checkbox("Complimentary profile (no recurring fee)",p.type==="complimentary"),[tpl,template]=checkbox("I reviewed the new editable template and want to publish it at the existing address.",false);
- if(isLegacy&&p.id==="mundo")form.append(compl);
- if(isLegacy&&!p.tapPublished)add(form,node("p","Showcase-only changes keep your original NFC page exactly as it is. Editing Tap content, theme or image requires approving the standard editable layout; the permanent NFC URL stays unchanged. Preview before confirming."),tpl);
- const value=()=>({saveContact:save.checked,imageMode:mode.value,imagePlacement:{scale:Number(z.value),x:Number(x.value),y:Number(y.value)},...Object.fromEntries(Object.entries(f).map(([k,i])=>[k,i.value])),links:Object.fromEntries(Object.entries(links).map(([k,i])=>[k,i.value])),customLabel:custom.value,palette:{bg:bg.value,accent:accent.value},showcase:{enabled:en.checked,fields:Object.keys(publicFields).filter(k=>publicFields[k].checked),links:Object.keys(publicLinks).filter(k=>publicLinks[k].checked),image:im.checked,save:vc.checked,...(theme.checked?{palette:{bg:pbg.value,accent:pac.value}}:{})}});
- const preview=node("div"),note=node("p","");add(form,button("Preview Tap",()=>{try{preview.innerHTML=renderProfile(projection(normalizeProfile(value())),{demo:true,image:imageSrc});note.textContent="Tap preview";}catch(e){note.textContent=e.message;}}),button("Preview Showcase",()=>{try{const view=projection(normalizeProfile(value()),true);if(!view)throw Error("Enable Showcase first.");preview.innerHTML=renderProfile(view,{demo:true,image:view.showImage?imageSrc:""});note.textContent="Public Showcase preview";}catch(e){note.textContent=e.message;}}),note,preview,button("Save profile and Showcase",()=>{if(processing){note.textContent="Image is still processing.";return;}return call({action:isLegacy?"legacy-full":"profile",...(isLegacy?{id:p.id,complimentary:complimentary.checked,confirmTemplate:template.checked}:{slug:p.slug}),profile:value(),approved:publish.checked,confirmed:confirmed.checked,reason:reason.value,image});}));
+ const d=node("details",null,"visual-editor");d.append(node("summary",publicMode?"Edit Showcase visually":"Edit Tap visually"));
+ if(!content){d.append(node("p","No retained content."));return d;}
+ const draft={...structuredClone(content),links:Object.fromEntries(Object.entries(content.links||{}).map(([k,v])=>[k,v.value])),customLabel:content.links?.custom?.label||""};
+ draft.showcase={enabled:false,fields:[],links:[],image:false,save:false,...draft.showcase};
+ let approved=isLegacy?!!p.approved:!!p.showcaseApproved,complimentary=p.type==="complimentary",image={mode:"keep"},processing=false,selected="",dirty=false,templateConfirmed=false,authorization="",confirmed=false;
+ const original=isLegacy?(p.hasImage?endpoint+"?action=profile-image&legacy="+encodeURIComponent(p.id):p.originalImage||""):(p.hasImage?endpoint+"?action=profile-image&id="+encodeURIComponent(p.slug):"");
+ let imageSrc=original;
+ const form=node("div",null,"ve-form"),toolbar=node("div",null,"ve-toolbar"),workspace=node("div",null,"ve-workspace"),stage=node("div",null,"ve-stage"),preview=node("div",null,"ve-preview"),tools=node("div",null,"ve-tools"),inspector=node("div",null,"ve-inspector"),saveArea=node("div",null,"ve-save"),notice=node("p","","ve-notice");
+ const actionName=publicMode?"Showcase":"Tap";
+ add(form,toolbar,workspace,saveArea);add(workspace,stage,tools);add(stage,node("p",publicMode?"PUBLIC CARD · LIVE DRAFT":"NFC CARD · LIVE DRAFT","ve-kicker"),preview);tools.append(inspector);d.append(form);
+ const tabButtons={};
+ for(const [key,label] of [["theme","Theme"],["image","Logo / photo"],["contact","Contact"],["settings","Settings"]]){const btn=button(label,()=>open(key));tabButtons[key]=btn;toolbar.append(btn);}
+ const fieldsByKey=Object.fromEntries(Object.entries(fields)),slotByKey=Object.fromEntries(slots.map(([k,label,type])=>[k,{label,type}]));
+ const has=k=>k in fieldsByKey?!!String(draft[k]||"").trim():!!String(draft.links[k]||"").trim();
+ const included=k=>!publicMode||draft.showcase[k in fieldsByKey?"fields":"links"].includes(k);
+ function include(k){if(!publicMode)return;const a=draft.showcase[k in fieldsByKey?"fields":"links"];if(!a.includes(k))a.push(k);}
+ function remove(k){
+  if(publicMode){const key=k in fieldsByKey?"fields":"links";draft.showcase[key]=draft.showcase[key].filter(x=>x!==k);}
+  else{if(k in fieldsByKey)draft[k]="";else delete draft.links[k];const key=k in fieldsByKey?"fields":"links";draft.showcase[key]=draft.showcase[key].filter(x=>x!==k);}
+  changed();open("");
+ }
+ function normalized(){return normalizeProfile(draft);}
+ function publicPreview(){
+  const base=normalizeProfile({...draft,showcase:{enabled:false}});
+  const chosen=draft.showcase.fields.filter(k=>has(k)),nameSelected=chosen.includes("name")&&base.name||chosen.includes("business")&&base.business;
+  const temporary=normalizeProfile({...draft,showcase:{...draft.showcase,enabled:true,fields:nameSelected?chosen:[...chosen,base.name?"name":"business"]}});
+  if(!nameSelected)temporary.showcase.fields=chosen;
+  return projection(temporary,true);
+ }
+ function currentView(){return publicMode?publicPreview():projection(normalizeProfile({...draft,showcase:{enabled:false}}));}
+ function activate(el,key,label){
+  if(!el)return;el.dataset.veEdit=key;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","Edit "+label);el.title="Edit "+label;el.classList.toggle("ve-selected",selected===key);
+  el.addEventListener("click",e=>{e.preventDefault();open(key);});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key);inspector.querySelector("input,select,textarea,button")?.focus();}});
+ }
+ function draw(){
+  try{
+   const v=currentView();preview.innerHTML=renderProfile(v,{demo:true,image:v.showImage===false?"":imageSrc});
+   activate(preview.querySelector(".rt-avatar"),"image","image");
+   activate(preview.querySelector("h1"),v.name?"name":v.business?"business":"name","display name");
+   for(const [sel,key] of [[".rt-title","title"],[".rt-business","business"],[".rt-bio","bio"],[".rt-save","contact"]])activate(preview.querySelector(sel),key,fieldsByKey[key]||"contact card");
+   const meta=[...(v.address?["address"]:[]),...(v.hours?["hours"]:[])];preview.querySelectorAll(".rt-meta").forEach((el,i)=>activate(el,meta[i],fieldsByKey[meta[i]]));
+   for(const el of preview.querySelectorAll("[data-edit-link]"))activate(el,el.dataset.editLink,slotByKey[el.dataset.editLink]?.label||"link");
+   if(publicMode&&!draft.showcase.enabled)preview.prepend(node("div","Private draft — enable in Settings to publish.","ve-private"));
+   // Phone numbers stored only in the vCard are intentionally not rendered as visible buttons.
+   notice.textContent="";
+  }catch(e){notice.textContent=e.message||"Review the profile fields.";}
+  for(const [key,btn] of Object.entries(tabButtons))btn.setAttribute("aria-pressed",String(selected===key));
+  refreshSave();
+ }
+ function changed(){dirty=true;draw();}
+ function addPicker(root){
+  const available=[...Object.entries(fieldsByKey),...slots.map(([k,l])=>[k,l])].filter(([k])=>!has(k)||!included(k));
+  if(!available.length)return;
+  const [l,choice]=select("Add information or link",[["","Choose a field…"],...available],"");
+  const addBtn=button("Add field",()=>{if(!choice.value)return;open(choice.value);});
+  const group=node("div",null,"ve-add");add(group,l,addBtn);root.append(group);
+ }
+ function line(root,label,kind,value,fn){
+  const [l,i]=input(label,kind,value??"");i.addEventListener("input",()=>fn(i.value));root.append(l);return i;
+ }
+ function toggle(root,label,value,fn){const [l,i]=checkbox(label,value);i.addEventListener("change",()=>fn(i.checked));root.append(l);return i;}
+ function range(root,label,value,min,max,fn){const l=node("label"),r=node("div",null,"ve-range-label"),out=node("span",String(value)),i=node("input");i.type="range";i.min=String(min);i.max=String(max);i.value=String(value);add(r,node("span",label),out);add(l,r,i);i.addEventListener("input",()=>{out.textContent=i.value;fn(Number(i.value));});root.append(l);}
+ function colors(root){
+  if(publicMode)toggle(root,"Use separate Showcase colors",!!draft.showcase.palette,v=>{if(v)draft.showcase.palette={bg:draft.palette.bg,accent:draft.palette.accent};else delete draft.showcase.palette;changed();open("theme");});
+  const pal=publicMode?draft.showcase.palette:draft.palette;
+  if(!pal){root.append(node("p","Showcase currently follows the Tap theme."));return;}
+  const swatches=node("div",null,"ve-swatches");for(const [label,bg,accent] of [["Runi dark","#18231e","#d8f36a"],["Light","#f7f5ef","#789b37"],["Midnight","#151515","#ffffff"],["Plum","#291644","#f3c7ef"],["Ocean","#153b4b","#9de6ed"]]){
+   const b=button(label,()=>{pal.bg=bg;pal.accent=accent;changed();open("theme");});b.style.setProperty("--swatch-bg",bg);b.style.setProperty("--swatch-accent",accent);swatches.append(b);
+  }root.append(swatches);
+  const row=node("div",null,"ve-colors");line(row,"Background","color",pal.bg,v=>{pal.bg=v;changed();});line(row,"Accent","color",pal.accent,v=>{pal.accent=v;changed();});root.append(row);
+  root.append(node("p","Readable text colors are chosen automatically."));
+ }
+ function imageControls(root){
+  if(publicMode){toggle(root,"Show image publicly",draft.showcase.image,v=>{draft.showcase.image=v;changed();});root.append(node("p","Replacing or repositioning the image also changes the Tap card."));}
+  const [ml,mode]=select("Image style",[["logo","Logo"],["photo","Photo"]],draft.imageMode);mode.addEventListener("change",()=>{draft.imageMode=mode.value;changed();});root.append(ml);
+  const [fl,file]=input("Replace image (PNG or JPG)","file");file.accept="image/png,image/jpeg";root.append(fl);
+  const feedback=node("p","");root.append(feedback);
+  file.addEventListener("change",async()=>{const chosen=file.files?.[0];if(!chosen)return;processing=true;feedback.textContent="Preparing image…";refreshSave();try{if(!["image/png","image/jpeg"].includes(chosen.type)||chosen.size>10000000)throw Error("Choose a PNG or JPG under 10 MB.");const bitmap=await createImageBitmap(chosen);const ratio=Math.min(1,600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const data=canvas.toDataURL("image/png");if(data.length>2000000)throw Error("Image too large after conversion.");image={mode:"replace",data};imageSrc=data;changed();feedback.textContent="Replacement ready.";}catch(e){feedback.textContent=e.message;}finally{processing=false;file.value="";refreshSave();}});
+  range(root,"Size (%)",draft.imagePlacement?.scale??100,50,180,v=>{draft.imagePlacement={...draft.imagePlacement,scale:v};changed();});
+  range(root,"Left / right",draft.imagePlacement?.x??0,-35,35,v=>{draft.imagePlacement={...draft.imagePlacement,x:v};changed();});
+  range(root,"Up / down",draft.imagePlacement?.y??0,-35,35,v=>{draft.imagePlacement={...draft.imagePlacement,y:v};changed();});
+  add(root,button("Reset position",()=>{draft.imagePlacement={scale:100,x:0,y:0};changed();open("image");}),button("Remove image",()=>{if(publicMode){draft.showcase.image=false;}else{image={mode:"remove"};imageSrc="";}changed();open("image");}),button("Restore saved image",()=>{image={mode:"keep"};imageSrc=original;changed();open("image");}));
+ }
+ function contactControls(root){
+  toggle(root,publicMode?"Allow Save My Contact on Showcase":"Include Save My Contact",publicMode?draft.showcase.save:draft.saveContact!==false,v=>{if(publicMode){if(v&&draft.saveContact===false){notice.textContent="Enable Save My Contact in Digital profiles first.";open("contact");return;}draft.showcase.save=v;if(!v&&draft.saveContact!==false)draft.showcase.links=draft.showcase.links.filter(k=>!["call","text"].includes(k));}else{draft.saveContact=v;if(!v)draft.showcase.save=false;}changed();});
+  root.append(node("p",publicMode?"Select only contact details the customer has authorized for public use.":"Phone numbers may be stored in the downloadable contact card rather than displayed as buttons."));
+  for(const k of ["call","text","email","whatsapp"]){const btn=button((slotByKey[k].label)+(has(k)?" · "+draft.links[k]:" · Add"),()=>open(k));btn.classList.add("ve-contact-field");root.append(btn);}
+ }
+ function settingsControls(root){
+  if(publicMode){
+   toggle(root,"Enable Showcase participation",draft.showcase.enabled,v=>{draft.showcase.enabled=v;if(!v)approved=false;changed();open("settings");});
+   toggle(root,"Approve and publish listing",approved,v=>{approved=v;if(v)draft.showcase.enabled=true;changed();open("settings");});
+   root.append(node("p",isLegacy?"Existing custom card · no active paid membership required.":"Connect listings appear publicly only when the profile is eligible and active."));
+   root.append(node("p","Use Add field to select public information. Removing a field here hides it only from Showcase."));
+  }else{
+   if(isLegacy&&p.id==="mundo")toggle(root,"Complimentary profile (no recurring fee)",complimentary,v=>{complimentary=v;changed();});
+   root.append(node("p","The permanent NFC address and account ownership cannot be changed here."));
+   const publicLink=node("a","Manage public Showcase ↗","tap-btn outline");publicLink.href="#showcase";root.append(publicLink);
+  }
+ }
+ function open(key){
+  selected=key;inspector.replaceChildren();draw();
+  if(!key){add(inspector,node("h3","Edit this card"),node("p","Click a field, logo or button on the card to edit it. Add missing information below."));addPicker(inspector);return;}
+  add(inspector,node("h3",key==="theme"?"Theme":key==="image"?"Logo or photo":key==="contact"?"Contact card":key==="settings"?"Card settings":fieldsByKey[key]||slotByKey[key]?.label||"Edit field"),button("← All tools",()=>open("")));
+  if(key==="theme")colors(inspector);else if(key==="image")imageControls(inspector);else if(key==="contact")contactControls(inspector);else if(key==="settings")settingsControls(inspector);
+  else{
+   const isField=key in fieldsByKey;const update=v=>{if(isField)draft[key]=v;else draft.links[key]=v;if(v.trim())include(key);changed();};
+   if(publicMode)inspector.append(node("p","Editing a value updates the shared Tap information as well. Remove from Showcase to hide it publicly without deleting it."));
+   if(key==="category"){const [l,i]=select("Business category",[["","Choose category"],...businessCategories.map(c=>[c,c])],draft.category||"");i.addEventListener("change",()=>update(i.value));inspector.append(l);}
+   else line(inspector,isField?fieldsByKey[key]:slotByKey[key].label,isField?(key==="bio"?"textarea":"text"):slotByKey[key].type==="url"?"url":slotByKey[key].type==="email"?"email":"tel",isField?draft[key]:draft.links[key],update);
+   if(key==="custom")line(inspector,"Button label","text",draft.customLabel,v=>{draft.customLabel=v;changed();});
+   if(publicMode&&has(key)&&!included(key))inspector.append(button("Show on Showcase",()=>{include(key);changed();open(key);}));
+   inspector.append(button(publicMode?"Remove from Showcase":"Remove field",()=>remove(key)));
+  }
+  addPicker(inspector);
+ }
+ const conversion=node("div",null,"ve-confirm"),consent=node("div",null,"ve-confirm"),saveBtn=button("Save "+actionName+" changes",async()=>{
+  if(processing)return;
+  let next;try{next=normalized();}catch(e){notice.textContent=e.message;return;}
+  if(needsTemplate(next)&&!templateConfirmed){notice.textContent="Confirm the editable template below before saving.";return;}
+  if(needsConsent(next)&&(!confirmed||authorization.trim().length<3)){notice.textContent="Record customer authorization below before publishing.";return;}
+  const ok=await call({action:isLegacy?"legacy-full":"profile",...(isLegacy?{id:p.id,complimentary,confirmTemplate:templateConfirmed}:{slug:p.slug}),profile:draft,approved,confirmed,reason:authorization,image});
+  if(ok===false)notice.textContent=status.textContent;
+ });
+ saveBtn.classList.add("ve-primary");
+ const strip=node("div",null,"ve-save-strip"),dirtyLabel=node("span","No unsaved changes","ve-kicker");
+ add(strip,dirtyLabel,button("Discard changes",()=>{if(dirty&&!window.confirm("Discard unsaved card edits?"))return;const replacement=fullEditor(p,isLegacy,publicMode);d.replaceWith(replacement);replacement.open=true;}),saveBtn);
+ add(saveArea,conversion,consent,notice,strip);
+ toggle(conversion,"I reviewed the updated Tap layout and approve replacing the older custom design at its existing NFC URL.",false,v=>{templateConfirmed=v;refreshSave();});
+ conversion.prepend(node("p","The original custom card will be replaced by this editable template only when you confirm."));
+ line(consent,"Customer authorization / reason","textarea","",v=>{authorization=v;});
+ toggle(consent,"I confirm the customer authorized this public information and image.",false,v=>{confirmed=v;});
+ function needsTemplate(next){if(!isLegacy||p.tapPublished)return false;const strip=o=>{const {showcase,...rest}=o;return rest;};return JSON.stringify(strip(content))!==JSON.stringify(strip(next))||image.mode!=="keep";}
+ function needsConsent(next){return approved&&!(isLegacy&&p.id==="founder")&&(!(isLegacy?p.approved:p.showcaseApproved)||JSON.stringify(projection(content,true))!==JSON.stringify(projection(next,true))||image.mode==="replace"&&next.showcase.image);}
+ function refreshSave(){let next;try{next=normalized();}catch{}conversion.hidden=!next||!needsTemplate(next);consent.hidden=!next||!needsConsent(next);dirtyLabel.textContent=processing?"Preparing image…":dirty?"Unsaved changes":"No unsaved changes";saveBtn.disabled=processing||!dirty;}
+ d.addEventListener("toggle",()=>{if(d.open&&!preview.children.length)open("");});
  return d;
  }
  function render(){
@@ -71,9 +182,9 @@ export function startPortal(){
  for(const p of state.legacyProfiles||[]){const t=panel(ls);add(t,node("h3",p.name),chip(p.type==="legacy"?"existing client · billing not assigned":p.type),node("p",p.tapUrl),link("View Tap page",p.tapUrl),p.showcaseUrl?link("View Showcase page",p.showcaseUrl):null);
  t.append(fullEditor(p,true));}
  const sh=viewSection("showcase","Existing public listings");
- for(const p of state.legacyProfiles||[]){const t=panel(sh);add(t,node("h3",p.profile?.business||p.name),chip(p.approved?"listed":"not listed"),p.showcaseUrl&&p.approved?link("View Showcase",p.showcaseUrl):null,fullEditor(p,true));}
+ for(const p of state.legacyProfiles||[]){const t=panel(sh);add(t,node("h3",p.profile?.business||p.name),chip(p.approved?"listed":"not listed"),p.showcaseUrl&&p.approved?link("View Showcase",p.showcaseUrl):null,fullEditor(p,true,true));}
  const cs=viewSection("showcase","Connect listings");if(!state.profiles.length)cs.append(node("p","No Connect profiles yet."));
- for(const p of state.profiles){const t=panel(cs),consent=p.content?.showcase?.enabled===true;add(t,node("h3",p.content?.business||p.content?.name||p.slug),chip(!consent?"not opted in":p.showcaseApproved&&p.visible&&p.status!=="expired"?"listed":p.showcaseApproved?"approved · inactive":"awaiting approval"),p.showcaseUrl&&p.visible&&p.status!=="expired"?link("View Showcase",p.showcaseUrl):null,fullEditor(p));}
+ for(const p of state.profiles){const t=panel(cs),consent=p.content?.showcase?.enabled===true;add(t,node("h3",p.content?.business||p.content?.name||p.slug),chip(!consent?"not opted in":p.showcaseApproved&&p.visible&&p.status!=="expired"?"listed":p.showcaseApproved?"approved · inactive":"awaiting approval"),p.showcaseUrl&&p.visible&&p.status!=="expired"?link("View Showcase",p.showcaseUrl):null,fullEditor(p,false,true));}
  }
  const s=viewSection("profiles",admin?"Connect membership profiles":"Digital profiles");
  if(!state.profiles.length)add(s,node("p","No profiles are linked to this verified account yet."),!admin?link("Start a Connect quote","/runi-tap/customize/?tier=connect"):null);

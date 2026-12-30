@@ -56,7 +56,7 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 export function renderProfile(p,{image="",demo=false,saveUrl=""}={}){
   const c=p.palette||defaultPalette;const color=k=>hex(c[k])?c[k]:defaultPalette[k];
   const title=p.name||p.business||"Your name";const initial=title.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
-  const link=k=>{const l=p.links?.[k];return l?demo?'<span class="rt-link">'+esc(l.label)+'</span>':'<a class="rt-link" href="'+esc(l.href)+'" rel="noopener noreferrer">'+esc(l.label)+'</a>':"";};
+  const link=k=>{const l=p.links?.[k];return l?demo?'<span class="rt-link" data-edit-link="'+esc(k)+'">'+esc(l.label)+'</span>':'<a class="rt-link" href="'+esc(l.href)+'" rel="noopener noreferrer">'+esc(l.label)+'</a>':"";};
   const block=(keys,cls="")=>{const html=keys.map(link).join("");return html?'<div class="rt-links '+cls+'">'+html+'</div>':"";};
   const canSave=p.save!==false&&p.saveContact!==false;
   const saveLabel='<span class="rt-save-copy"><small>Keep my details handy</small><strong>Save My Contact</strong></span><span class="rt-save-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" focusable="false" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';

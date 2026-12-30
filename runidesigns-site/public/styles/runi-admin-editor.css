@@ -1,0 +1,40 @@
+/* Visual profile editor — same renderer as the published Runi Tap card. */
+#runi-portal .visual-editor{margin-top:16px}
+#runi-portal .ve-form{padding:14px 0 0}
+#runi-portal .ve-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#runi-portal .ve-toolbar button{margin:0;background:#f7f5ef;border-color:#dce1d8}
+#runi-portal .ve-toolbar button[aria-pressed=true]{background:#18231e;color:#fff}
+.ve-workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);align-items:start;gap:16px}
+.ve-stage{background:#edf0e7;border:1px solid #dce1d8;border-radius:18px;padding:18px 14px}
+#runi-portal .ve-kicker{font-size:10px;letter-spacing:.09em;font-weight:750;color:#536157;margin:0 0 14px;text-transform:uppercase}
+.ve-preview{max-width:440px;margin:auto}
+#runi-portal .ve-preview .rt-card{box-shadow:0 12px 28px #18231e18}
+#runi-portal .ve-preview .rt-card p{color:inherit}
+#runi-portal .ve-preview .rt-card .rt-link,#runi-portal .ve-preview .rt-card .rt-save{font-weight:650}
+.ve-preview [data-ve-edit]{position:relative;cursor:pointer;border-radius:8px;outline-offset:3px}
+.ve-preview [data-ve-edit]:hover,.ve-preview [data-ve-edit]:focus-visible,.ve-preview .ve-selected{outline:2px dashed var(--rt-accent)}
+.ve-preview .rt-avatar[data-ve-edit]{border-radius:50%}
+.ve-private{padding:9px 10px;border-radius:8px;margin-bottom:10px;background:#fff4dc;color:#714b10;font-size:12px}
+.ve-tools{position:sticky;top:16px;min-width:0;border:1px solid #dce1d8;border-radius:14px;background:white;padding:16px}
+#runi-portal .ve-inspector h3{margin-bottom:10px}
+#runi-portal .ve-inspector p{font-size:13px;line-height:1.5}
+#runi-portal .ve-add{border-top:1px solid #dce1d8;padding-top:10px;margin-top:16px}
+#runi-portal .ve-add label{margin:0 0 4px}
+#runi-portal .ve-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#runi-portal .ve-colors input[type=color]{height:44px;padding:4px}
+#runi-portal .ve-swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#runi-portal .ve-swatches button{justify-content:flex-start;margin:0;font-size:11px;padding:7px;min-width:0}
+.ve-swatches button:before{content:"";width:20px;height:20px;flex-shrink:0;border:2px solid var(--swatch-accent);background:var(--swatch-bg);border-radius:50%;margin-right:5px}
+#runi-portal .ve-range-label{display:flex;justify-content:space-between;gap:8px}
+#runi-portal .ve-inspector input[type=range]{padding:0;border:0;min-height:26px;accent-color:#789b37;background:transparent}
+#runi-portal .ve-contact-field{display:flex;text-align:left;justify-content:flex-start;width:100%;overflow-wrap:anywhere}
+.ve-save{margin:14px 0 0;border:1px solid #dce1d8;background:#f9faf6;border-radius:12px;padding:12px}
+.ve-save-strip{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+#runi-portal .ve-save-strip .ve-kicker{margin:0 auto 0 0}
+#runi-portal .ve-primary{background:#d8f36a;border-color:#a9c45b;color:#18231e;font-weight:750}
+#runi-portal .ve-primary:hover{background:#cbe653}
+#runi-portal .ve-notice{color:#923b35;font-weight:650}
+.ve-notice:empty{display:none}
+.ve-confirm{border-bottom:1px solid #dce1d8;padding:0 0 10px;margin:0 0 10px}
+@media(max-width:1150px){.ve-workspace{grid-template-columns:minmax(0,1fr) minmax(210px,.85fr);gap:10px}.ve-stage{padding:12px 8px}.ve-tools{padding:12px}}
+@media(max-width:700px){.ve-workspace{grid-template-columns:1fr}.ve-tools{position:static}.ve-preview{max-width:390px}.ve-save-strip{justify-content:flex-start}}
