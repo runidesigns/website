@@ -22,17 +22,94 @@ const woodMain = wood[0]?.src || base+"wooden-nfc-closeup.webp";
     <section class="tap-section">
       <p class="tap-eyebrow">The collection</p><h2>Connect your way.</h2>
       <div class="tap-grid collection-grid">
-        <article class="tap-panel"><div class="tap-preview wood-photo"><img src={woodMain} alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="1448" height="1086" loading="lazy" /></div><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p>{wood.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{wood.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
-        <article class="tap-panel">{mini.length ? <div class="tap-preview wood-photo"><img src={mini[0].src} alt={mini[0].alt} loading="lazy" decoding="async" /></div> : <div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div>}<h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p>{mini.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{mini.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
-        <article class="tap-panel">{elevate.length ? <div class="tap-preview wood-photo"><img src={elevate[0].src} alt={elevate[0].alt} loading="lazy" decoding="async" /></div> : <div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div>}<h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p>{elevate.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{elevate.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
+        <article class="tap-panel"><a class="tap-preview wood-photo photo-trigger" href={woodMain} data-photo-group="wood" aria-label="Two custom laser-engraved wooden Runi Designs NFC business cards"><img src={woodMain} alt="Two custom laser-engraved wooden Runi Designs NFC business cards" width="1448" height="1086" loading="lazy" /></a><h3>Wooden NFC Smart Cards</h3><p>Natural wood, personalized laser engraving and embedded NFC technology. Tap a compatible smartphone to open your digital profile.</p>{wood.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{wood.map(item=><a href={item.src} class="photo-trigger" data-photo-group="wood" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=card&amp;finish=wood">Customize a wooden card ↗</a></article>
+        <article class="tap-panel">{mini.length ? <a class="tap-preview wood-photo photo-trigger mini-photo" href={mini[0].src} data-photo-group="mini" aria-label={mini[0].alt}><img src={mini[0].src} alt={mini[0].alt} loading="lazy" decoding="async" /></a> : <div class="tap-preview"><div class="display mini"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-base"></div></div></div>}<h3>Tap Mini</h3><p>Compact slot-style QR display for counters, desks and vendor booths.</p>{mini.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{mini.map(item=><a href={item.src} class="photo-trigger" data-photo-group="mini" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=mini">Customize a Mini ↗</a></article>
+        <article class="tap-panel">{elevate.length ? <a class="tap-preview wood-photo photo-trigger elevate-photo" href={elevate[0].src} data-photo-group="elevate" aria-label={elevate[0].alt}><img src={elevate[0].src} alt={elevate[0].alt} loading="lazy" decoding="async" /></a> : <div class="tap-preview"><div class="display elevate"><div class="display-face"><span>SCAN</span><div class="qr-symbol" aria-hidden="true">▦</div><strong>Connect with us</strong></div><div class="display-post"></div><div class="display-base"></div></div></div>}<h3>Tap Elevate</h3><p>Raised, interchangeable display for reception areas, stores and restaurants.</p>{elevate.length>1 && <details class="product-gallery"><summary>View product gallery</summary><div class="gallery-thumbs">{elevate.map(item=><a href={item.src} class="photo-trigger" data-photo-group="elevate" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></details>}<a class="collection-link" href="/runi-tap/customize/?style=elevate">Customize an Elevate ↗</a></article>
       </div>
       <p class="tap-note">{mini.length && elevate.length ? "Product photographs illustrate available designs. QR codes shown are examples; availability, colors and NFC integration are confirmed with your quote." : "Wooden card product photograph; stand renderings are illustrative. QR symbols are decorative; availability, colors and NFC integration are confirmed with your quote."}</p>
     </section>
-    {lifestyle.length>0 && <section class="tap-section"><p class="tap-eyebrow">Closer look</p><h2>Made to connect.</h2><div class="lifestyle-grid">{lifestyle.map(item=><a href={item.src} target="_blank" rel="noopener" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></section>}
+    {lifestyle.length>0 && <section class="tap-section"><p class="tap-eyebrow">Closer look</p><h2>Made to connect.</h2><div class="lifestyle-grid">{lifestyle.map(item=><a href={item.src} class="photo-trigger" data-photo-group="lifestyle" aria-label={item.alt}><img src={item.src} alt={item.alt} loading="lazy" decoding="async" /></a>)}</div></section>}
     <section class="tap-section"><p class="tap-eyebrow">Make it work for you</p><h2>One display, many possibilities.</h2><div class="tap-grid">{["Google reviews","Social profiles","Digital menus","Appointments","Payment links","Contact information","Guest Wi-Fi","All-in-one links"].map(item=><div class="tap-panel"><strong>{item}</strong></div>)}</div></section>
     <section class="tap-section"><h2>See the experience before you order.</h2><p class="tap-lede">Explore interactive example cards or visit our featured digital experiences.</p><div class="tap-actions"><a class="tap-btn" href="/runi-tap/examples/">Design collection</a><a class="tap-btn outline" href="/runi-tap/showcase/">Client showcase</a></div></section>
+    <dialog id="tap-photo-viewer" aria-label="Product photo viewer">
+      <div class="viewer-toolbar">
+        <span class="viewer-count" aria-live="polite"></span>
+        <button type="button" class="viewer-close" data-close-viewer aria-label="Close image" autofocus>×</button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-arrow previous" data-photo-prev aria-label="Previous image">‹</button>
+        <img class="viewer-image" alt="" />
+        <button type="button" class="viewer-arrow next" data-photo-next aria-label="Next image">›</button>
+      </div>
+      <p class="viewer-caption" aria-live="polite"></p>
+    </dialog>
   </div>
 </TapLayout>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>("#tap-photo-viewer");
+  if (viewer && typeof viewer.showModal === "function") {
+    const full = viewer.querySelector<HTMLImageElement>(".viewer-image")!;
+    const caption = viewer.querySelector<HTMLElement>(".viewer-caption")!;
+    const count = viewer.querySelector<HTMLElement>(".viewer-count")!;
+    const prev = viewer.querySelector<HTMLButtonElement>("[data-photo-prev]")!;
+    const next = viewer.querySelector<HTMLButtonElement>("[data-photo-next]")!;
+    const close = viewer.querySelector<HTMLButtonElement>("[data-close-viewer]")!;
+    let photos: HTMLAnchorElement[] = [];
+    let index = 0;
+    let trigger: HTMLAnchorElement | null = null;
+    function renderPhoto() {
+      const photo = photos[index];
+      if (!photo) return;
+      const alt = photo.querySelector("img")?.alt || "";
+      full.src = photo.href;
+      full.alt = alt;
+      caption.textContent = alt;
+      count.textContent = (index + 1) + " / " + photos.length;
+      prev.hidden = next.hidden = photos.length < 2;
+    }
+    function move(delta: number) {
+      if (photos.length < 2) return;
+      index = (index + delta + photos.length) % photos.length;
+      renderPhoto();
+    }
+    document.querySelectorAll<HTMLAnchorElement>("a[data-photo-group]").forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        const unique = new Map<string, HTMLAnchorElement>();
+        document.querySelectorAll<HTMLAnchorElement>("a[data-photo-group]").forEach(item => {
+          if (item.dataset.photoGroup === link.dataset.photoGroup && !unique.has(item.href)) unique.set(item.href, item);
+        });
+        photos = Array.from(unique.values());
+        index = Math.max(0, photos.findIndex(item => item.href === link.href));
+        renderPhoto();
+        viewer.showModal();
+        close.focus();
+      });
+    });
+    close.addEventListener("click", () => viewer.close());
+    prev.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) {
+        const bounds = viewer.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) viewer.close();
+      }
+    });
+    viewer.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+    viewer.addEventListener("close", () => {
+      full.removeAttribute("src");
+      trigger?.focus({preventScroll:true});
+      trigger = null;
+    });
+  }
+</script>
 <style>
 .smart-card{background:linear-gradient(145deg,#405349,#18231e);color:#f7f5ef;width:min(100%,230px);aspect-ratio:1.6;border:1px solid #718373;border-radius:14px;padding:18px;display:grid;gap:6px;box-shadow:0 16px 24px #18231e33;transform:rotate(-6deg);}
 .smart-card img{width:32px}.smart-card span,.display-face span{font-size:9px;letter-spacing:.15em}.smart-card span{color:#d8f36a;}
@@ -42,21 +119,40 @@ const woodMain = wood[0]?.src || base+"wooden-nfc-closeup.webp";
 .display-base{width:115px;height:13px;border-radius:5px;background:#fff;border:1px solid #d6dbd2;}
 .elevate .display-face{background:#18231e;color:white}.display-post{width:24px;height:35px;background:#fff;border:1px solid #d6dbd2;}
 .collection-grid .tap-panel{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
-.collection-grid .tap-preview{width:100%;height:clamp(210px,20vw,270px);min-height:0;overflow:hidden;padding:16px;}
-.collection-grid .wood-photo{position:relative;padding:0;background:#e9eddf;}
-.collection-grid .wood-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-width:100%;object-fit:contain;object-position:center;}
+.collection-grid .tap-preview{width:100%;aspect-ratio:6/5;height:auto;min-height:0;overflow:hidden;padding:16px;box-sizing:border-box;border-radius:16px;}
+.collection-grid .wood-photo{position:relative;padding:0;background:#222822;}
+.collection-grid .wood-photo img{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-width:100%;object-fit:cover;object-position:center;}
 .collection-grid .tap-panel h3{margin:20px 0 10px;line-height:1.25;}
 .collection-grid .tap-panel p{margin:0 0 24px;}
 .collection-grid .collection-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:44px;padding:11px 17px;border:1px solid #a2b18b;border-radius:999px;background:#f7f5ef;color:#304e29;text-decoration:none;font-size:14px;font-weight:750;line-height:1.35;margin-top:auto;transition:background .2s,color .2s,border-color .2s,transform .2s;}
 .collection-grid .collection-link:hover{background:#d8f36a;color:#18231e;border-color:#789b37;transform:translateY(-2px);}
 .collection-grid .collection-link:focus-visible{outline:3px solid #789b37;outline-offset:3px;}
-@media(max-width:620px){.collection-grid .tap-preview{height:clamp(210px,54vw,300px);}}
+
 @media(prefers-reduced-motion:reduce){.collection-grid .collection-link{transition:none;}.collection-grid .collection-link:hover{transform:none;}}
 .product-gallery{width:100%;margin:0 0 16px;border-top:1px solid #e0e6da;padding-top:12px;}
 .product-gallery summary{cursor:pointer;color:#304e29;font-size:13px;font-weight:750;line-height:1.4;}
 .gallery-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;}
-.gallery-thumbs a,.lifestyle-grid a{display:block;border-radius:12px;overflow:hidden;background:#e9eddf;border:1px solid #dce1d8;}
-.gallery-thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;}
+.gallery-thumbs a,.lifestyle-grid a{display:block;border-radius:12px;overflow:hidden;background:#222822;border:0;}
+.gallery-thumbs img{display:block;width:100%;aspect-ratio:6/5;object-fit:cover;object-position:center 60%;}
 .lifestyle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;}
-.lifestyle-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;}
+.lifestyle-grid img{display:block;width:100%;aspect-ratio:6/5;object-fit:cover;object-position:center 60%;}
+.collection-grid:has(.product-gallery[open]){align-items:start;}
+.collection-grid .mini-photo img{object-position:50% 55%;}
+.collection-grid .elevate-photo img{object-position:50% 72%;}
+.photo-trigger{cursor:zoom-in;}
+.photo-trigger img{transition:transform .24s ease;}
+@media(hover:hover){.photo-trigger:hover img{transform:scale(1.025);}}
+#tap-photo-viewer{position:fixed;inset:0;margin:auto;width:min(94vw,1100px);max-width:94vw;max-height:94dvh;padding:12px 16px 14px;border:1px solid #526052;border-radius:20px;background:#18231e;color:#f7f5ef;box-sizing:border-box;overflow:auto;}
+#tap-photo-viewer::backdrop{background:rgba(10,17,13,.83);backdrop-filter:blur(5px);}
+:global(body:has(#tap-photo-viewer[open])){overflow:hidden;}
+.viewer-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px;}
+.viewer-count{font-size:13px;color:#dbe5d4;}
+.viewer-close,.viewer-arrow{border:1px solid #718373;border-radius:50%;background:#283b30;color:#fff;display:grid;place-items:center;width:44px;height:44px;padding:0;flex:none;font-size:30px;line-height:1;cursor:pointer;}
+.viewer-close:hover,.viewer-arrow:hover{background:#d8f36a;color:#18231e;}
+.viewer-arrow[hidden]{display:none;}
+.viewer-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;gap:12px;}
+.viewer-image{display:block;max-width:calc(100% - 112px);max-height:76dvh;width:auto;height:auto;object-fit:contain;border-radius:10px;}
+.viewer-caption{font-size:13px;text-align:center;color:#dbe5d4;margin:10px 0 0;}
+@media(max-width:600px){#tap-photo-viewer{padding:8px 10px 12px;max-width:96vw;width:96vw;}.viewer-stage{gap:4px;}.viewer-arrow{width:34px;height:34px;font-size:26px;}.viewer-image{max-width:calc(100% - 76px);max-height:74dvh;}.viewer-close{width:40px;height:40px;}}
+@media(prefers-reduced-motion:reduce){.photo-trigger img{transition:none;}.photo-trigger:hover img{transform:none;}}
 </style>
