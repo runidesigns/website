@@ -206,7 +206,7 @@ export async function onRequest(context) {
     const product = getText(formData, "product");
     const quantity = getText(formData, "quantity");
     const deadline = getText(formData, "deadline");
-    const message = getText(formData, "message");
+    let message = getText(formData, "message");
     const website = getText(formData, "website");
     const turnstileToken = getText(
       formData,
@@ -321,6 +321,25 @@ export async function onRequest(context) {
     const createdAt = new Date().toISOString();
     const dateFolder = createdAt.slice(0, 10);
 
+    // Card images are private quote assets, generated from the visible card canvases.
+    const isStudioCard = getText(formData,"studio_card")==="1";
+    const previewFiles = [];
+    for (const side of ["front","back"]) {
+      const file = formData.get("preview_"+side);
+      if (!(file instanceof File) || !file.size) {
+        if (isStudioCard) return jsonResponse({ok:false,error:"Both card preview images are required."},400);
+        continue;
+      }
+      if (product!=="Runi Tap Digital Card" || file.type!=="image/png" || file.size>3*1024*1024 || file.size<33) {
+        return jsonResponse({ok:false,error:"Invalid card preview image."},400);
+      }
+      const header = new Uint8Array(await file.slice(0,24).arrayBuffer());
+      const view = new DataView(header.buffer);
+      if (header[0]!==137 || header[1]!==80 || header[2]!==78 || header[3]!==71 || header[4]!==13 || header[5]!==10 || header[6]!==26 || header[7]!==10 || view.getUint32(8)!==13 || view.getUint32(12)!==0x49484452 || view.getUint32(16)!==1200 || view.getUint32(20)!==750) {
+        return jsonResponse({ok:false,error:"Invalid card preview dimensions or format."},400);
+      }
+      previewFiles.push({side,file});
+    }
     let artworkDetails = null;
     const artwork = formData.get("artwork");
 
@@ -384,6 +403,19 @@ export async function onRequest(context) {
       };
     }
 
+    const previews = {};
+    for (const {side,file} of previewFiles) {
+      const key = `quotes/${dateFolder}/${quoteId}/previews/card-${side}.png`;
+      await env.QUOTE_UPLOADS.put(key,file.stream(),{
+        httpMetadata:{contentType:"image/png"},
+        customMetadata:{quoteId,side,originalName:"card-"+side+".png"},
+      });
+      previews[side]={key,originalName:"card-"+side+".png",contentType:"image/png",size:file.size,width:1200,height:750};
+    }
+    if (previewFiles.length) {
+      message += "\n\nPrivate saved design previews (Cloudflare R2 quote storage):\n" +
+        Object.entries(previews).map(([side,asset])=>side+": "+asset.key).join("\n");
+    }
     const quoteRecord = {
       quoteId,
       createdAt,
@@ -396,6 +428,7 @@ export async function onRequest(context) {
       deadline,
       message,
       artwork: artworkDetails,
+      ...(previewFiles.length ? {previews} : {}),
     };
 
     const recordKey =
