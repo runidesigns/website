@@ -38,3 +38,5 @@
 .ve-confirm{border-bottom:1px solid #dce1d8;padding:0 0 10px;margin:0 0 10px}
 @media(max-width:1150px){.ve-workspace{grid-template-columns:minmax(0,1fr) minmax(210px,.85fr);gap:10px}.ve-stage{padding:12px 8px}.ve-tools{padding:12px}}
 @media(max-width:700px){.ve-workspace{grid-template-columns:1fr}.ve-tools{position:static}.ve-preview{max-width:390px}.ve-save-strip{justify-content:flex-start}}
+
+#runi-portal .ve-custom-layout .ve-workspace{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr)}#runi-portal .ve-custom-layout .ve-preview{max-width:760px}.ve-legacy-frame{display:block;border:0;border-radius:14px;background:#f7f5ef}@media(max-width:900px){#runi-portal .ve-custom-layout .ve-workspace{grid-template-columns:1fr}.ve-tools{position:static}}

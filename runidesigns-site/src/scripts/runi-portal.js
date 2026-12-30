@@ -1,3 +1,4 @@
+import {renderLegacyBody,legacyDocument,legacyTemplate} from "../../shared/runi-legacy-render.mjs";
 import {fields,slots,renderProfile,projection,normalizeProfile,businessCategories} from "../../shared/runi-profile.mjs";
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -32,13 +33,14 @@ export function startPortal(){
  const content=isLegacy?p.profile:p.content;
  const d=node("details",null,"visual-editor");d.append(node("summary",publicMode?"Edit Showcase visually":"Edit Tap visually"));
  if(!content){d.append(node("p","No retained content."));return d;}
+ const template=isLegacy?legacyTemplate(p,publicMode):"standard",extras=isLegacy?structuredClone(p.extras):{};
  const draft={...structuredClone(content),links:Object.fromEntries(Object.entries(content.links||{}).map(([k,v])=>[k,v.value])),customLabel:content.links?.custom?.label||""};
  draft.showcase={enabled:false,fields:[],links:[],image:false,save:false,...draft.showcase};
  let approved=isLegacy?!!p.approved:!!p.showcaseApproved,complimentary=p.type==="complimentary",image={mode:"keep"},processing=false,selected="",dirty=false,templateConfirmed=false,authorization="",confirmed=false;
  const original=isLegacy?(p.hasImage?endpoint+"?action=profile-image&legacy="+encodeURIComponent(p.id):p.originalImage||""):(p.hasImage?endpoint+"?action=profile-image&id="+encodeURIComponent(p.slug):"");
  let imageSrc=original;
  const form=node("div",null,"ve-form"),toolbar=node("div",null,"ve-toolbar"),workspace=node("div",null,"ve-workspace"),stage=node("div",null,"ve-stage"),preview=node("div",null,"ve-preview"),tools=node("div",null,"ve-tools"),inspector=node("div",null,"ve-inspector"),saveArea=node("div",null,"ve-save"),notice=node("p","","ve-notice");
- const actionName=publicMode?"Showcase":"Tap";
+ const actionName=publicMode?"Showcase":"Tap";if(template!=="standard"){form.classList.add("ve-custom-layout");}
  add(form,toolbar,workspace,saveArea);add(workspace,stage,tools);add(stage,node("p",publicMode?"PUBLIC CARD · LIVE DRAFT":"NFC CARD · LIVE DRAFT","ve-kicker"),preview);tools.append(inspector);d.append(form);
  const tabButtons={};
  for(const [key,label] of [["theme","Theme"],["image","Logo / photo"],["contact","Contact"],["settings","Settings"]]){const btn=button(label,()=>open(key));tabButtons[key]=btn;toolbar.append(btn);}
@@ -65,14 +67,21 @@ export function startPortal(){
   el.addEventListener("click",e=>{e.preventDefault();open(key);if(window.matchMedia("(max-width:700px)").matches)tools.scrollIntoView({block:"start",behavior:"smooth"});});
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key);inspector.querySelector("input,select,textarea,button")?.focus();}});
  }
+ function drawCustom(v){
+  const frame=node("iframe",null,"ve-legacy-frame");frame.title="Editable original "+actionName+" design";frame.setAttribute("sandbox","allow-same-origin");frame.style.width="100%";frame.style.height="720px";
+  const opts=publicMode?{headline:v.bio?extras.headline:"",share:false}:extras;
+  frame.srcdoc=legacyDocument(template,renderLegacyBody(template,v,{...opts,demo:true,publicView:publicMode,image:v.showImage===false?"":imageSrc}),{demo:true});
+  frame.addEventListener("load",()=>{const doc=frame.contentDocument;if(!doc)return;const resize=()=>{if(frame.isConnected)frame.style.height=Math.max(320,doc.body.scrollHeight,doc.documentElement.scrollHeight>frame.clientHeight?doc.documentElement.scrollHeight:0)+"px";};for(const el of doc.querySelectorAll("[data-legacy-edit]")){const key=el.dataset.legacyEdit;el.addEventListener("click",e=>{e.preventDefault();open(key);});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(key);inspector.querySelector("input,textarea,select")?.focus();}});}for(const a of doc.querySelectorAll("a"))a.addEventListener("click",e=>e.preventDefault());resize();for(const img of doc.images)img.addEventListener("load",resize,{once:true});});
+  preview.replaceChildren(frame);
+ }
  function draw(){
   try{
-   const v=currentView();preview.innerHTML=renderProfile(v,{demo:true,image:v.showImage===false?"":imageSrc});
+   const v=currentView();if(template!=="standard"){drawCustom(v);}else{preview.innerHTML=renderProfile(v,{demo:true,image:v.showImage===false?"":imageSrc});
    activate(preview.querySelector(".rt-avatar"),"image","image");
    activate(preview.querySelector("h1"),v.name?"name":v.business?"business":"name","display name");
    for(const [sel,key] of [[".rt-title","title"],[".rt-business","business"],[".rt-bio","bio"],[".rt-save","contact"]])activate(preview.querySelector(sel),key,fieldsByKey[key]||"contact card");
    const meta=[...(v.address?["address"]:[]),...(v.hours?["hours"]:[])];preview.querySelectorAll(".rt-meta").forEach((el,i)=>activate(el,meta[i],fieldsByKey[meta[i]]));
-   for(const el of preview.querySelectorAll("[data-edit-link]"))activate(el,el.dataset.editLink,slotByKey[el.dataset.editLink]?.label||"link");
+   for(const el of preview.querySelectorAll("[data-edit-link]"))activate(el,el.dataset.editLink,slotByKey[el.dataset.editLink]?.label||"link");}
    if(publicMode&&!draft.showcase.enabled)preview.prepend(node("div","Private draft — enable in Settings to publish.","ve-private"));
    // Phone numbers stored only in the vCard are intentionally not rendered as visible buttons.
    notice.textContent="";
@@ -134,9 +143,9 @@ export function startPortal(){
  }
  function open(key){
   selected=key;inspector.replaceChildren();draw();
-  if(!key){add(inspector,node("h3","Edit this card"),node("p","Click a field, logo or button on the card to edit it. Add missing information below."));addPicker(inspector);return;}
+  if(!key){add(inspector,node("h3","Edit this card"),node("p","Click a field, logo or button on the card to edit it. Add missing information below."));if(template!=="standard"&&!publicMode){inspector.append(button("Headline",()=>open("headline")));if(template==="mundo")inspector.append(button("English description",()=>open("translation")));if(template==="founder")inspector.append(button("Share Card",()=>open("share")));}addPicker(inspector);return;}
   add(inspector,node("h3",key==="theme"?"Theme":key==="image"?"Logo or photo":key==="contact"?"Contact card":key==="settings"?"Card settings":fieldsByKey[key]||slotByKey[key]?.label||"Edit field"),button("← All tools",()=>open("")));
-  if(key==="theme")colors(inspector);else if(key==="image")imageControls(inspector);else if(key==="contact")contactControls(inspector);else if(key==="settings")settingsControls(inspector);
+  if(key==="headline"||key==="translation"){line(inspector,key==="headline"?"Headline":"English description",key==="translation"?"textarea":"text",extras[key],v=>{extras[key]=v;changed();});}else if(key==="share"){toggle(inspector,"Show Share Card",extras.share,v=>{extras.share=v;changed();});}else if(key==="theme")colors(inspector);else if(key==="image")imageControls(inspector);else if(key==="contact")contactControls(inspector);else if(key==="settings")settingsControls(inspector);
   else{
    const isField=key in fieldsByKey;const update=v=>{if(isField)draft[key]=v;else draft.links[key]=v;if(v.trim())include(key);changed();};
    if(publicMode){inspector.append(node("p","Editing a value updates the shared Tap information as well. Remove from Showcase to hide it publicly without deleting it."));if(["call","text"].includes(key)&&draft.saveContact!==false&&!draft.showcase.save)inspector.append(node("p","This phone number is only visible in the public contact download when public Save My Contact is enabled."));}
@@ -153,7 +162,7 @@ export function startPortal(){
   let next;try{next=normalized();}catch(e){notice.textContent=e.message;return;}
   if(needsTemplate(next)&&!templateConfirmed){notice.textContent="Confirm the editable template below before saving.";return;}
   if(needsConsent(next)&&(!confirmed||authorization.trim().length<3)){notice.textContent="Record customer authorization below before publishing.";return;}
-  const ok=await call({action:isLegacy?"legacy-full":"profile",...(isLegacy?{id:p.id,complimentary,confirmTemplate:templateConfirmed}:{slug:p.slug}),profile:draft,approved,confirmed,reason:authorization,image});
+  const ok=await call({action:isLegacy?"legacy-full":"profile",...(isLegacy?{id:p.id,complimentary,confirmTemplate:templateConfirmed}:{slug:p.slug}),profile:draft,extras,approved,confirmed,reason:authorization,image});
   if(ok===false)notice.textContent=status.textContent;
  });
  saveBtn.classList.add("ve-primary");
@@ -164,7 +173,7 @@ export function startPortal(){
  conversion.prepend(node("p","The original custom card will be replaced by this editable template only when you confirm."));
  line(consent,"Customer authorization / reason","textarea","",v=>{authorization=v;});
  toggle(consent,"I confirm the customer authorized this public information and image.",false,v=>{confirmed=v;});
- function needsTemplate(next){if(!isLegacy||p.tapPublished)return false;const strip=o=>{const {showcase,...rest}=o;return rest;};return JSON.stringify(strip(content))!==JSON.stringify(strip(next))||image.mode!=="keep";}
+ function needsTemplate(){return false;}
  function needsConsent(next){return approved&&!(isLegacy&&p.id==="founder")&&(!(isLegacy?p.approved:p.showcaseApproved)||JSON.stringify(projection(content,true))!==JSON.stringify(projection(next,true))||image.mode==="replace"&&next.showcase.image);}
  function refreshSave(){let next;try{next=normalized();}catch{}conversion.hidden=!next||!needsTemplate(next);consent.hidden=!next||!needsConsent(next);dirtyLabel.textContent=processing?"Preparing image…":dirty?"Unsaved changes":"No unsaved changes";saveBtn.disabled=processing||!dirty;}
  d.addEventListener("toggle",()=>{if(d.open&&!preview.children.length)open("");});
