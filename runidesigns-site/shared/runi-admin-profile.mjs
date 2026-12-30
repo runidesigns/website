@@ -22,3 +22,5 @@ export async function replaceImage(env,old,raw){
  await env.QUOTE_UPLOADS.put(key,bytes,{httpMetadata:{contentType:"image/png"}});
  return key;
 }
+
+export function legacyTapChange(previous,next,image){const tap=p=>{const {showcase,...rest}=p;return rest;};return JSON.stringify(tap(previous))!==JSON.stringify(tap(next))||["replace","remove"].includes(image?.mode);}

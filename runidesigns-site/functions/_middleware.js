@@ -20,7 +20,7 @@ export async function onRequest(context){
   return new Response("Digital profile temporarily unavailable.",{status:503,headers:noStore});
  }
  if(opaque&&path!=="/showcase/"+rec.showcaseId)return context.next();
- if(rec.published&&!directory){if(vcf){if(!rec.profile.saveContact)return new Response(null,{status:404,headers:noStore});const u=new URL(request.url);u.searchParams.set("asset","contact");return serveLegacy({...context,request:new Request(u,request)},rec,false);}return serveLegacy(context,rec,showcase);}
+ if(rec.published&&!directory&&(showcase||rec.tapPublished)){if(vcf){if(!rec.profile.saveContact)return new Response(null,{status:404,headers:noStore});const u=new URL(request.url);u.searchParams.set("asset","contact");return serveLegacy({...context,request:new Request(u,request)},rec,false);}return serveLegacy(context,rec,showcase);}
  if(showcase&&!rec.content.listed)return new Response("This showcase is currently unavailable.",{status:404,headers:{...noStore,"x-robots-tag":"noindex"}});
  const res=await context.next();
  if(!res.ok||!res.headers.get("content-type")?.includes("text/html"))return res;
