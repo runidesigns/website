@@ -1,0 +1,78 @@
+---
+const devices=[
+ {name:"iPhone",description:"Wake your compatible iPhone and hold the card near the top of the phone until a notification appears. Open the notification.",hint:"Tap near the top edge",type:"iphone"},
+ {name:"Android",description:"Enable NFC if required, wake and unlock your compatible phone, and hold the card near its NFC reader on the back. Open the notification.",hint:"Tap near the NFC reader",type:"android"}
+];
+---
+<dialog id="tap-guide" class="tap-guide" aria-labelledby="tap-guide-title" aria-describedby="tap-guide-intro">
+ <div class="tap-guide-inner">
+  <header class="tap-guide-header">
+   <div><p class="tap-eyebrow">NFC quick guide</p><h2 id="tap-guide-title">How to tap</h2></div>
+   <button type="button" class="tap-guide-close" data-tap-guide-close aria-label="Close guide" autofocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <p id="tap-guide-intro">NFC requires a compatible device. Device settings and scanning position may vary; not all devices support NFC.</p>
+  <div class="tap-guide-grid">
+   {devices.map(device=><article class="tap-guide-device">
+    <div class="tap-guide-art">
+      <svg viewBox="0 0 240 162" aria-hidden="true">
+        <rect x="63" y="9" width="76" height="144" rx={device.type==="iphone"?14:10} fill="#fff" stroke="#18231e" stroke-width="2"/>
+        {device.type==="iphone"?<g><rect x="70" y="16" width="30" height="31" rx="8" fill="#e1e5db" stroke="#9bab96"/><circle cx="79" cy="25" r="5" fill="#18231e"/><circle cx="91" cy="36" r="5" fill="#18231e"/><circle cx="91" cy="24" r="2.4" fill="#fff"/></g>:<g><circle cx="76" cy="22" r="5.5" fill="#18231e"/><circle cx="76" cy="37" r="5.5" fill="#18231e"/><circle cx="89" cy="22" r="2.2" fill="#9bab96"/></g>}
+        <rect x="67" y={device.type==="iphone"?12:54} width="68" height={device.type==="iphone"?33:53} rx="9" fill="#d8f36a" fill-opacity=".30" stroke="#789b37" stroke-dasharray="4 3"/>
+        <g transform={device.type==="iphone"?"translate(106 25) rotate(-10)":"translate(106 75) rotate(-10)"}>
+          <rect width="102" height="64" rx="7" fill="#dfbb8b" stroke="#9b7045"/>
+          <path d="M5 13q35 -4 92 0M5 47q40 5 92 0" fill="none" stroke="#bb9467" stroke-width=".8"/>
+          <text x="51" y="36" text-anchor="middle" font-size="14" font-style="italic" font-weight="800" fill="#623617">runitap.</text>
+        </g>
+        <g transform={device.type==="iphone"?"translate(151 13)":"translate(151 63)"} fill="none" stroke="#4d6728" stroke-width="2" stroke-linecap="round"><path d="M0 1q6 6 0 12M6 -3q10 10 0 20M12 -7q14 14 0 28"/></g>
+      </svg>
+      <span>{device.hint}</span>
+    </div>
+    <h3>{device.name}</h3><p>{device.description}</p>
+    {device.type==="android"&&<p class="tap-guide-small">The reader location varies by model.</p>}
+   </article>)}
+  </div>
+  <aside class="tap-guide-tip"><strong>Having trouble connecting?</strong><p>If a tap does not register, move the card slowly, remove thick or metal cases, and check device compatibility. Blank cards must be programmed first.</p></aside>
+  <button type="button" class="tap-btn lime tap-guide-done" data-tap-guide-close>Back to my design</button>
+ </div>
+</dialog>
+<script>
+const guide=document.querySelector<HTMLDialogElement>("#tap-guide");
+const trigger=document.querySelector<HTMLButtonElement>("#open-tap-guide");
+if(guide&&trigger){
+ let priorOverflow="";
+ trigger.addEventListener("click",()=>{
+  if(guide.open)return;
+  priorOverflow=document.body.style.overflow;
+  guide.showModal();
+  document.body.style.overflow="hidden";
+ });
+ guide.querySelectorAll<HTMLButtonElement>("[data-tap-guide-close]").forEach(button=>button.addEventListener("click",()=>guide.close()));
+ guide.addEventListener("click",event=>{if(event.target===guide){const r=guide.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)guide.close();}});
+ guide.addEventListener("close",()=>{document.body.style.overflow=priorOverflow;trigger.focus({preventScroll:true});});
+}
+</script>
+<style is:global>
+.tap-site .tap-guide-trigger{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;min-height:38px;margin-top:10px;background:#fff;border:1px solid #9bab96;border-radius:999px;color:#18231e;font-size:13px;font-weight:700;cursor:pointer}
+.tap-site .tap-guide-trigger:hover{background:#e9eddf;border-color:#789b37}
+.tap-guide{box-sizing:border-box;width:min(680px,calc(100% - 28px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #dce1d8;border-radius:24px;background:#f7f5ef;color:#18231e;box-shadow:0 24px 85px #18231e44;overflow:auto;overscroll-behavior:contain;margin:auto}
+.tap-guide::backdrop{background:#18231e99;backdrop-filter:blur(3px)}
+.tap-guide-inner{padding:clamp(18px,4vw,28px)}
+.tap-guide-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.tap-guide .tap-guide-header .tap-eyebrow{margin:0 0 5px}
+.tap-guide .tap-guide-header h2{font-size:clamp(28px,5vw,38px);margin:0;letter-spacing:-.045em}
+.tap-guide-close{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #c4cdc0;border-radius:50%;background:#fff;color:#18231e;cursor:pointer}
+.tap-guide-close:hover{background:#e9eddf}
+.tap-guide #tap-guide-intro{font-size:14px;color:#536157;margin:12px 0 16px;line-height:1.55}
+.tap-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tap-guide-device{background:#fff;border:1px solid #dce1d8;border-radius:16px;padding:12px;min-width:0}
+.tap-guide-art{display:grid;justify-items:center;background:#e9eddf;border-radius:12px;padding:10px 6px;gap:4px}
+.tap-guide-art svg{width:100%;max-width:240px;height:auto;display:block}
+.tap-guide-art span{font-size:11px;font-weight:700;color:#36533c;text-align:center}
+.tap-guide .tap-guide-device h3{font-size:20px;margin:12px 0 5px}
+.tap-guide .tap-guide-device p{font-size:13px;line-height:1.55;color:#536157;margin:0}
+.tap-guide .tap-guide-device .tap-guide-small{font-size:11px;margin-top:7px}
+.tap-guide-tip{margin:14px 0;background:#e9eddf;border-radius:12px;padding:12px;font-size:13px}
+.tap-guide-tip p{margin:5px 0 0;font-size:12px;line-height:1.55!important;color:#536157}
+.tap-guide .tap-guide-done{width:100%;font-size:14px;min-height:44px}
+@media(max-width:480px){.tap-guide-grid{grid-template-columns:1fr}.tap-guide-art svg{max-width:190px}.tap-guide{border-radius:18px}}
+</style>

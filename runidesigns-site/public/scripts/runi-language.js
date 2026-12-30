@@ -1,4 +1,11 @@
 const es = {
+  "NFC quick guide":"Guía rápida de NFC",
+  "Close guide":"Cerrar guía",
+  "Tap near the top edge":"Acerca la tarjeta al borde superior",
+  "Tap near the NFC reader":"Acerca la tarjeta al lector NFC",
+  "The reader location varies by model.":"La ubicación del lector varía según el modelo.",
+  "Having trouble connecting?":"¿Problemas para conectarte?",
+  "Back to my design":"Volver a mi diseño",
   "Choose an image":"Elige una imagen",
   "Image selected":"Imagen seleccionada",
   "Browse files":"Buscar archivos",
