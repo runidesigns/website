@@ -415,6 +415,7 @@ Object.assign(es, {
 });
 Object.assign(es, {"Product photo viewer":"Visor de fotografías del producto","Close image":"Cerrar imagen","Previous image":"Imagen anterior","Next image":"Imagen siguiente"});
 Object.assign(es, {"Concept preview only. Natural wood grain and engraved tones may vary. Confirm final artwork and NFC availability with us.":"Vista conceptual únicamente. La veta natural de la madera y los tonos del grabado pueden variar. Confirma el diseño final y la disponibilidad de NFC con nosotros."});
+Object.assign(es, {"Card side":"Lado de la tarjeta","Front":"Frente","Back":"Reverso"});
 const normalize = s => s.replace(/\s+/g," ").trim();
 let lang="en"; try { lang=localStorage.getItem("runi-language")==="es"?"es":"en"; } catch {}
 const sourceText=new WeakMap(), sourceAttrs=new WeakMap();
