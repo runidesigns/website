@@ -1,0 +1,37 @@
+---
+interface Props { id: string; label: string; accept?: string; }
+const { id, label, accept=".png,.jpg,.jpeg,.svg" } = Astro.props;
+---
+<div class="runi-upload-picker" data-selected="false">
+  <label class="runi-upload-label" for={id}>{label}</label>
+  <label class="runi-upload-target" for={id}>
+    <span class="runi-upload-icon" aria-hidden="true">
+      <svg class="runi-upload-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <svg class="runi-upload-check" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+    </span>
+    <span class="runi-upload-copy"><strong class="runi-upload-empty">Choose an image</strong><strong class="runi-upload-filled">Image selected</strong><small>PNG, JPG or SVG · Up to 10 MB</small></span>
+    <span class="runi-upload-action" aria-hidden="true"><span class="runi-upload-empty">Browse files</span><span class="runi-upload-filled">Replace image</span></span>
+    <input class="runi-upload-native" type="file" id={id} accept={accept} aria-label={label} />
+  </label>
+</div>
+<style is:global>
+.studio-controls .runi-upload-picker{min-width:0;margin:0 0 10px}
+.studio-controls .runi-upload-picker .runi-upload-label{display:block;margin:0 0 8px;font-size:14px;font-weight:700;color:#18231e}
+.studio-controls .runi-upload-picker .runi-upload-target{position:relative;display:flex;align-items:center;gap:12px;margin:0;padding:15px 12px;min-height:78px;min-width:0;border:1px dashed #a9b69d;border-radius:14px;background:#fff;color:#18231e;cursor:pointer;transition:background 150ms,border-color 150ms}
+.studio-controls .runi-upload-picker .runi-upload-target:hover{background:#eef2e4;border-color:#789b37}
+.studio-controls .runi-upload-picker .runi-upload-target:focus-within{outline:2px solid #789b37;outline-offset:3px}
+.studio-controls .runi-upload-picker input.runi-upload-native{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;opacity:0!important;cursor:pointer!important;margin:0!important;padding:0!important;border:0!important;z-index:1}
+.runi-upload-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e9eddf;color:#36533c}
+.runi-upload-copy{flex:1;min-width:0;display:grid;gap:4px}
+.runi-upload-copy strong{font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.runi-upload-copy small{font-size:11px;font-weight:400;line-height:1.4;color:#536157}
+.runi-upload-action{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;border:1px solid #18231e;border-radius:999px;padding:7px 12px;background:#18231e;color:#f7f5ef;font-size:11px;font-weight:750;text-align:center}
+.runi-upload-picker .runi-upload-filled,.runi-upload-picker .runi-upload-check{display:none}
+.runi-upload-picker[data-selected="true"] .runi-upload-empty,.runi-upload-picker[data-selected="true"] .runi-upload-arrow{display:none}
+.runi-upload-picker[data-selected="true"] .runi-upload-filled,.runi-upload-picker[data-selected="true"] .runi-upload-check{display:block}
+.studio-controls .runi-upload-picker[data-selected="true"] .runi-upload-target{border-style:solid;border-color:#789b37;background:#eef2e4}
+.runi-upload-picker:has(input:disabled) .runi-upload-target{opacity:.6;cursor:not-allowed}
+.runi-upload-picker:has(input:disabled) .runi-upload-native{cursor:not-allowed!important}
+@media(max-width:500px){.studio-controls .runi-upload-picker .runi-upload-target{flex-wrap:wrap;gap:10px;padding:12px}.runi-upload-action{margin-left:52px}.runi-upload-copy{flex-basis:calc(100% - 52px)}}
+@media(prefers-reduced-motion:reduce){.runi-upload-target{transition:none!important}}
+</style>

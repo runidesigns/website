@@ -1,4 +1,9 @@
 const es = {
+  "Choose an image":"Elige una imagen",
+  "Image selected":"Imagen seleccionada",
+  "Browse files":"Buscar archivos",
+  "Replace image":"Reemplazar imagen",
+  "A transparent background is recommended.":"Se recomienda un fondo transparente.",
   "Please review and confirm your card design.":"Revisa y confirma el diseño de tu tarjeta.",
   "Enter the name to engrave on the front (up to 35 characters).":"Escribe el nombre que se grabará en el frente (hasta 35 caracteres).",
   "Please enter your phone number.":"Introduce tu número de teléfono.",

@@ -1,5 +1,6 @@
 ---
 import {fields,slots,businessCategories} from "../../shared/runi-profile.mjs";
+import UploadPicker from "./UploadPicker.astro";
 const groups=[
   {key:"contact",title:"Contact actions",description:"Email and WhatsApp.",items:slots.slice(2,4)},
   {key:"business",title:"Business links",description:"Website, services, bookings, payments and more.",items:slots.slice(4,14)},
@@ -30,8 +31,8 @@ const placeholders={name:"Your full name",title:"Founder, designer, etc.",busine
     <div class="profile-section-heading"><span class="section-number">03</span><div><h3 id="profile-brand-heading">Make it yours</h3><p>Use your original colors and artwork for your digital profile.</p></div></div>
     <label class="profile-field"><span>Profile image</span><select id="profile-image-mode"><option value="logo">Business logo</option><option value="photo">Profile photo</option></select></label>
     <div class="profile-upload">
-      <label class="profile-field"><span>Upload full-color logo or photo</span><input type="file" id="profile-image" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" /></label>
-      <p class="tap-note">PNG, JPG or SVG · Up to 10 MB</p>
+      <UploadPicker id="profile-image" label="Upload full-color logo or photo" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" />
+      <p class="tap-note" id="profile-selected-file" hidden><span>Selected artwork:</span> <span data-no-translate></span></p>
       <button type="button" id="profile-reuse" class="tap-btn outline profile-small-button">Use my engraving artwork</button>
       <p class="tap-note" id="profile-image-status" role="status">Optional. Original logo proportions are preserved.</p>
     </div>
