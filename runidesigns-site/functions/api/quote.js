@@ -1,3 +1,4 @@
+import {estimate,money,directUrl} from "../../shared/runi-tap.mjs";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -288,9 +289,8 @@ export async function onRequest(context) {
         );
       }
     } else {
-      console.warn(
-        "TURNSTILE_SECRET_KEY is not configured; Turnstile verification was skipped.",
-      );
+      if (getText(formData,"studio_card")==="1") return jsonResponse({ok:false,error:"Human verification is temporarily unavailable."},503);
+      console.warn("TURNSTILE_SECRET_KEY is not configured; Turnstile verification was skipped.");
     }
 
     if (!name || !email || !product || !message) {
@@ -323,6 +323,19 @@ export async function onRequest(context) {
 
     // Card images are private quote assets, generated from the visible card canvases.
     const isStudioCard = getText(formData,"studio_card")==="1";
+    let tapOrder=null;
+    if(isStudioCard){
+      const tier=getText(formData,"card_tier"),cycle=getText(formData,"membership_cycle"),qty=Number(quantity);
+      let pricing;
+      try{pricing=estimate(tier,qty,cycle);}catch(error){return jsonResponse({ok:false,error:error.message},400);}
+      const destination=tier==="direct"?directUrl(getText(formData,"direct_url")):null;
+      if(tier==="direct"&&(!destination||getText(formData,"destination_confirmed")!=="1"))return jsonResponse({ok:false,error:"Confirm the permanent destination URL."},400);
+      if(tier==="connect"&&getText(formData,"membership_acknowledged")!=="1")return jsonResponse({ok:false,error:"Confirm the recurring membership requirement."},400);
+      tapOrder={tier,quantity:qty,pricingCents:pricing,membershipCycle:tier==="connect"?cycle:null,destination,destinationConfirmed:tier==="direct",membershipAcknowledged:tier==="connect",status:"quote-only"};
+      message+="\n\nCard tier: "+tier+"\nPhysical cards: "+money(pricing.physical)+"\nInitial membership: "+money(pricing.membership)+"\nEstimated total: "+money(pricing.total)+" (before taxes and shipping)";
+      if(destination)message+="\nApproved destination for review: "+destination;
+      if(tier==="connect")message+="\nBilling preference: "+cycle+"; renewal "+money(pricing.renewal)+". Profile address/setup pending separate approval. No billing activated.";
+    }
     const previewFiles = [];
     for (const side of ["front","back"]) {
       const file = formData.get("preview_"+side);
@@ -428,6 +441,7 @@ export async function onRequest(context) {
       deadline,
       message,
       artwork: artworkDetails,
+      ...(tapOrder ? {tapOrder} : {}),
       ...(previewFiles.length ? {previews} : {}),
     };
 
