@@ -20,11 +20,11 @@ async function showDirectory(){
   const response=await fetch("/api/tap/showcase",{cache:"no-store"});if(!response.ok)return;
   const {entries}=await response.json();const root=document.getElementById("showcase-directory");if(!root||!Array.isArray(entries))return;
   for(const entry of entries){
-    if(typeof entry.url!=="string"||!/^\/showcase\/[a-f0-9]{32}\/$/.test(entry.url)||!entry.preview)continue;
+    if(typeof entry.url!=="string"||!/^\/showcase\/(?:[a-f0-9]{32}|runi-designs)\/$/.test(entry.url)||!entry.preview)continue;
     const card=document.createElement("article");card.className="tap-panel showcase-tile";
     const a=document.createElement("a");a.className="showcase-tile-link";a.href=entry.url;
     const thumb=document.createElement("div");thumb.className="showcase-thumbnail";thumb.setAttribute("aria-hidden","true");
-    thumb.innerHTML=renderShowcaseThumbnail(entry.preview,entry.image===entry.url+"?asset=image"?entry.image:"");
+    thumb.innerHTML=renderShowcaseThumbnail(entry.preview,entry.image===entry.url+"?asset=image"||["/images/runi-wordmark-black.svg","/images/mundo-latino-logo.png"].includes(entry.image)?entry.image:"");
     const info=document.createElement("div");info.className="showcase-tile-info";
     const title=document.createElement("h3");title.textContent=entry.name;
     const description=document.createElement("p");description.textContent=[entry.category,entry.description].filter(Boolean).join(" · ");

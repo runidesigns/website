@@ -1,7 +1,7 @@
 import {renderProfile,projection,validSlug,vcard} from "./runi-profile.mjs";
 import {profileVisible} from "./runi-membership.mjs";
-const headers={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff","referrer-policy":"no-referrer"};
-const html=(body,status=200)=>new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Runi Tap</title><link rel="stylesheet" href="/styles/runi-profile.css"></head><body style="margin:0;padding:24px 12px;background:#f7f5ef;font-family:system-ui"><main>'+body+'</main></body></html>',{status,headers:{...headers,"content-type":"text/html; charset=utf-8","content-security-policy":"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+export const headers={"cache-control":"no-store","x-robots-tag":"noindex, nofollow","x-content-type-options":"nosniff","referrer-policy":"no-referrer"};
+export const html=(body,status=200)=>new Response('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Runi Tap</title><link rel="stylesheet" href="/styles/runi-profile.css"></head><body style="margin:0;padding:24px 12px;background:#f7f5ef;font-family:system-ui"><main>'+body+'</main></body></html>',{status,headers:{...headers,"content-type":"text/html; charset=utf-8","content-security-policy":"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 export async function serveProfile(context,publicView=false){
  const {request,env,params}=context,slug=String(params.slug||"");
  if(!publicView&&slug==="mundo-latino")return context.next();

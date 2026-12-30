@@ -1,4 +1,5 @@
-import {legacyDirectory,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
+import {prepareAdminProfile,replaceImage} from "./runi-admin-profile.mjs";
+import {fullLegacyDirectory,fullLegacy,legacyImage,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
 import {checkout,activate,billingPortal,testBillingEnabled} from "./runi-stripe.mjs";
 import {identity,reply,sameOrigin,verifyHuman} from "./runi-auth.mjs";
 import {policy} from "./runi-tap.mjs";
@@ -21,6 +22,8 @@ export async function portal(context,role){
  const count=async p=>p.update_period_start&&p.update_period_end?(await db.prepare("SELECT COUNT(*) AS n FROM tap_requests WHERE slug=? AND kind='update' AND status='completed' AND charge_cents=0 AND completed_at>=? AND completed_at<?").bind(p.slug,p.update_period_start,p.update_period_end).first()).n:0;
  try{
  if(request.method==="GET"){
+  if(admin&&action==="profile-image"){const id=url.searchParams.get("id"),legacyId=url.searchParams.get("legacy");let key;if(legacyId){if(!legacyIds.includes(legacyId))return reply({ok:false},404);const p=await fullLegacy(db,legacyId);key=p.imageKey;}else{const p=await profileFor(id);key=p?.image_key;}const f=key&&env.QUOTE_UPLOADS&&await env.QUOTE_UPLOADS.get(key);return f?new Response(f.body,{headers:{"content-type":"image/png","cache-control":"no-store","x-content-type-options":"nosniff"}}):reply({ok:false,error:"Image unavailable."},404);}
+
   if(action==="design"||action==="proof"){
     const id=url.searchParams.get("id"),side=url.searchParams.get("side");if(!["front","back"].includes(side))return reply({ok:false,error:"Invalid side."},400);
     let key;
@@ -34,15 +37,23 @@ export async function portal(context,role){
   const orders=admin?await rowList(db.prepare("SELECT * FROM tap_orders ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_orders WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const requests=admin?await rowList(db.prepare("SELECT * FROM tap_requests ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_requests WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const designs=admin?await rowList(db.prepare("SELECT id,slug,description,approved_at FROM tap_designs ORDER BY approved_at DESC LIMIT 250")):await rowList(db.prepare("SELECT d.id,d.slug,d.description,d.approved_at FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE a.owner_email=? ORDER BY d.approved_at DESC").bind(actor.email));
-  const profiles=await Promise.all(ps.map(async p=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email}:{})})));
+  const profiles=await Promise.all(ps.map(async p=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email,hasImage:!!p.image_key}:{})})));
   const cleanOrders=orders.map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email}:{})}));
   const cleanRequests=requests.map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
-  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:await legacyDirectory(db),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
+  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:(await fullLegacyDirectory(db)).map(({imageKey,...p})=>({...p,hasImage:!!imageKey,originalImage:p.useOriginalImage?legacyImage(p.id):null})),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
  }
  if(request.method!=="POST"||!sameOrigin(request))return reply({ok:false,error:"Request not allowed."},403);
- if(Number(request.headers.get("content-length")||0)>100000)return reply({ok:false,error:"Request too large."},413);
- const body=await request.json(),act=body.action;
+ const max=admin?2200000:100000;if(Number(request.headers.get("content-length")||0)>max)return reply({ok:false,error:"Request too large."},413);
+ const raw=await request.text();if(raw.length>max)return reply({ok:false,error:"Request too large."},413);
+ const body=JSON.parse(raw),act=body.action;
  if(!admin&&!await verifyHuman(request,env,body.token))return reply({ok:false,error:"Complete human verification."},400);
+ if(admin&&act==="legacy-full"){
+   if(!legacyIds.includes(body.id))return reply({ok:false,error:"Unknown existing profile."},400);
+   const p=await fullLegacy(db,body.id),reason=clean(body.reason,500),internal=p.id==="founder";let next,imageKey;
+   try{next=prepareAdminProfile(body.profile,p.profile,body.approved,reason,body.confirmed===true,internal,p.approved,body.image?.mode==="replace");if(!p.published&&body.confirmTemplate!==true)throw Error("Confirm the updated card template before publishing.");imageKey=await replaceImage(env,p.imageKey,body.image);}catch(e){return reply({ok:false,error:e.message},400);}
+   const value={profile:next,approved:body.approved,showcaseId:p.showcaseId||(p.id==="mundo"?crypto.randomUUID().replace(/-/g,""):null),imageKey,useOriginalImage:(!body.image||body.image.mode==="keep")&&p.useOriginalImage,complimentary:p.id==="mundo"&&body.complimentary===true};
+   await db.batch([db.prepare("INSERT INTO tap_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("legacy_full_"+p.id,JSON.stringify(value)),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),null,actor.email,"legacy-full-edit",JSON.stringify({id:p.id,approved:value.approved,reason,confirmed:body.confirmed===true,imageChanged:body.image?.mode==="replace"}),now())]);return reply({ok:true});
+ }
  if(admin&&act==="legacy-profile"){
    if(!legacyIds.includes(body.id))return reply({ok:false,error:"Unknown existing profile."},400);
    let content;try{content=normalizeLegacy(body.id,body.content);}catch(e){return reply({ok:false,error:e.message},400);}
@@ -61,7 +72,7 @@ export async function portal(context,role){
   if(act==="checkout")return reply({ok:true,...await checkout(env,request,actor,body,p)});
   if(act==="billing")return reply({ok:true,...await billingPortal(env,request,p)});
   if(act==="privacy"){if(!isActive(p)||!p.content_json)return reply({ok:false,error:"An active membership is required."},409);
-   const content=JSON.parse(p.content_json),next=normalizeProfile({...rawProfile(content),showcase:body.showcase});
+   const content=JSON.parse(p.content_json),next=normalizeProfile({...rawProfile(content),showcase:{...body.showcase,palette:content.showcase?.palette}});
    await db.batch([db.prepare("UPDATE tap_profiles SET content_json=?,showcase_approved=CASE WHEN ?=0 THEN 0 ELSE showcase_approved END,updated_at=? WHERE slug=? AND content_json=?").bind(JSON.stringify(next),next.showcase.enabled?1:0,time,p.slug,p.content_json),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(id,p.slug,actor.email,"showcase-privacy",JSON.stringify(next.showcase),time)]);
    return reply({ok:true});
   }
@@ -97,7 +108,8 @@ export async function portal(context,role){
   await db.batch([db.prepare("UPDATE tap_profiles SET visibility_override=?,updated_at=? WHERE slug=?").bind(body.value,time,p.slug),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(id,p.slug,actor.email,"visibility",JSON.stringify({from:p.visibility_override,to:body.value,reason:clean(body.reason,300)}),time)]);return reply({ok:true});}
  if(act==="grace"){await db.prepare("UPDATE tap_profiles SET grace_visible=?,updated_at=? WHERE slug=?").bind(body.value===true?1:0,time,p.slug).run();await audit(db,p.slug,actor.email,"grace-visibility",{visible:body.value===true});return reply({ok:true});}
  if(act==="showcase"){const permitted=JSON.parse(p.content_json||"null")?.showcase?.enabled===true;if(body.value===true&&!permitted)return reply({ok:false,error:"Customer has not opted in."},409);await db.prepare("UPDATE tap_profiles SET showcase_approved=?,updated_at=? WHERE slug=?").bind(body.value===true?1:0,time,p.slug).run();await audit(db,p.slug,actor.email,"showcase-approval",{approved:body.value===true});return reply({ok:true});}
- if(act==="profile"){if(!p.content_json)return reply({ok:false,error:"No retained content."},409);const previous=JSON.parse(p.content_json),next=normalizeProfile({...body.profile,showcase:previous.showcase});await db.prepare("UPDATE tap_profiles SET content_json=?,updated_at=? WHERE slug=?").bind(JSON.stringify(next),time,p.slug).run();await audit(db,p.slug,actor.email,"profile-edit",{});return reply({ok:true});}
+ if(act==="profile"){if(!p.content_json)return reply({ok:false,error:"No retained content."},409);const previous=JSON.parse(p.content_json),reason=clean(body.reason,500);let next,imageKey;try{next=prepareAdminProfile(body.profile,previous,body.approved,reason,body.confirmed===true,false,!!p.showcase_approved,body.image?.mode==="replace");imageKey=await replaceImage(env,p.image_key,body.image);}catch(e){return reply({ok:false,error:e.message},400);}
+ await db.batch([db.prepare("UPDATE tap_profiles SET content_json=?,image_key=?,showcase_approved=?,updated_at=? WHERE slug=?").bind(JSON.stringify(next),imageKey,body.approved?1:0,time,p.slug),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(id,p.slug,actor.email,"profile-edit",JSON.stringify({approved:body.approved,reason,confirmed:body.confirmed===true,imageChanged:body.image?.mode==="replace"}),time)]);return reply({ok:true});}
  if(act==="order"){const next=body.status,o=await db.prepare("SELECT * FROM tap_orders WHERE id=? AND slug IS ?").bind(clean(body.orderId,100),p?.slug||null).first();const transitions={new:["under_review"],under_review:["awaiting_approval"],awaiting_approval:["under_review"],paid:["in_production"],in_production:["ready"],ready:["completed"]};if(!o||!transitions[o.status]?.includes(next))return reply({ok:false,error:"Invalid order transition. Payment and customer approval cannot be bypassed."},409);await db.prepare("UPDATE tap_orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(next,time,o.id,o.status).run();await audit(db,p?.slug||null,actor.email,"order-status",{id:o.id,to:next});return reply({ok:true});}
  if(act==="request-status"){const r=await db.prepare("SELECT * FROM tap_requests WHERE id=? AND slug=?").bind(clean(body.requestId,100),p.slug).first(),next=body.status;if(!r||!["in_progress","completed","declined"].includes(next)||["completed","declined","awaiting_payment_review"].includes(r.status))return reply({ok:false,error:"Request cannot be changed before required payment."},409);
   if(next==="completed"&&r.kind==="update"&&r.charge_cents===0){
