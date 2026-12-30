@@ -7,7 +7,7 @@ const clean=(v,n=2000)=>typeof v==="string"?v.trim().slice(0,n):"";
 const now=()=>new Date().toISOString();
 const rowList=async(query)=>(await query.all()).results||[];
 const selectProfile="SELECT p.*,a.owner_email FROM tap_profiles p JOIN tap_addresses a USING(slug)";
-const safeProfile=p=>({slug:p.slug,status:p.membership_status,visible:profileVisible(p),visibilityOverride:p.visibility_override,graceVisible:!!p.grace_visible,paidUntil:p.paid_until,graceUntil:p.grace_until,cycle:p.cycle,showcaseApproved:!!p.showcase_approved,showcaseUrl:p.showcase_approved&&p.showcase_id?"/runi-tap/showcase/"+p.showcase_id+"/":null,content:p.content_json?JSON.parse(p.content_json):null,updatePeriodStart:p.update_period_start,updatePeriodEnd:p.update_period_end,cancelAtPeriodEnd:!!p.cancel_at_period_end});
+const safeProfile=p=>({slug:p.slug,status:p.membership_status,visible:profileVisible(p),visibilityOverride:p.visibility_override,graceVisible:!!p.grace_visible,paidUntil:p.paid_until,graceUntil:p.grace_until,cycle:p.cycle,showcaseApproved:!!p.showcase_approved,showcaseUrl:p.showcase_approved&&p.showcase_id?"/showcase/"+p.showcase_id+"/":null,content:p.content_json?JSON.parse(p.content_json):null,updatePeriodStart:p.update_period_start,updatePeriodEnd:p.update_period_end,cancelAtPeriodEnd:!!p.cancel_at_period_end});
 const isActive=p=>["active","canceling"].includes(p.membership_status)&&Date.parse(p.paid_until)>Date.now();
 async function audit(db,slug,actor,action,details){await db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor,action,JSON.stringify(details),now()).run();}
 const rawProfile=p=>({...p,links:Object.fromEntries(Object.entries(p.links||{}).map(([k,v])=>[k,v.value])),customLabel:p.links?.custom?.label});

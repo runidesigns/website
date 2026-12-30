@@ -38,3 +38,6 @@ Provision a separate preview Worker using workers/runi-maintenance.mjs, RUNI_DB 
 
 ### Privacy hardening
 Public showcase uses an independently generated opaque identifier, not the NFC slug, so a directory URL cannot trivially reveal the full contact card URL. This is unlisted access, not authentication of tap/QR readers. All public quote submissions now require server-verified Turnstile action and hostname; configure keys for the preview hostname. Apply migration 0004 before Connect submission.
+
+### Public profile addresses
+Individual public Showcase pages use `/showcase/{opaque-public-id}/`; the founder uses `/showcase/runi-designs/`. The directory remains `/runi-tap/showcase/`. Legacy individual Showcase URLs redirect to the new address, preserving query parameters for approved image/contact assets. Permanent `/tap/` NFC addresses are unchanged. Public customer identifiers remain independent of NFC slugs.

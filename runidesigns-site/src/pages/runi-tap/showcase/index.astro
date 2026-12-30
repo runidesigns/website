@@ -6,7 +6,7 @@ const founder={name:"Brian Estevez",subtitle:"Founder · Designer",palette:{bg:"
 <TapLayout title="Client showcase" description="Discover businesses featured with their permission by Runi Tap.">
 <div class="tap-wrap"><p class="tap-eyebrow">Featured businesses</p><h1>Real connections.</h1><p class="tap-lede">Discover businesses that choose to share their brand and selected information with the Runi Tap community.</p>
 <div class="showcase-grid tap-section" id="showcase-directory">
-  <article class="tap-panel showcase-tile"><a class="showcase-tile-link" href="/runi-tap/showcase/runi-designs/">
+  <article class="tap-panel showcase-tile"><a class="showcase-tile-link" href="/showcase/runi-designs/">
     <div class="showcase-thumbnail" aria-hidden="true" set:html={renderShowcaseThumbnail(founder,"/images/runi-wordmark-black.svg")}/>
     <div class="showcase-tile-info"><h3>Runi Designs</h3><p>Our own founder’s digital business card.</p><span class="tap-btn outline">View showcase ↗</span></div>
   </a></article>
@@ -20,7 +20,7 @@ async function showDirectory(){
   const response=await fetch("/api/tap/showcase",{cache:"no-store"});if(!response.ok)return;
   const {entries}=await response.json();const root=document.getElementById("showcase-directory");if(!root||!Array.isArray(entries))return;
   for(const entry of entries){
-    if(typeof entry.url!=="string"||!/^\/runi-tap\/showcase\/[a-f0-9]{32}\/$/.test(entry.url)||!entry.preview)continue;
+    if(typeof entry.url!=="string"||!/^\/showcase\/[a-f0-9]{32}\/$/.test(entry.url)||!entry.preview)continue;
     const card=document.createElement("article");card.className="tap-panel showcase-tile";
     const a=document.createElement("a");a.className="showcase-tile-link";a.href=entry.url;
     const thumb=document.createElement("div");thumb.className="showcase-thumbnail";thumb.setAttribute("aria-hidden","true");
