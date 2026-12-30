@@ -333,7 +333,9 @@ export async function onRequest(context) {
       if(!phone)return jsonResponse({ok:false,error:"Please enter your phone number."},400);
       const frontName=frontMode==="name"?getText(formData,"front_name"):null;
       if(frontMode==="name"&&(!frontName||frontName.length>35))return jsonResponse({ok:false,error:"Enter the name to engrave on the front (up to 35 characters)."},400);
-      engraving={frontMode,frontName,backLogo:backLogo==="1",reviewed:true};
+      const backLayout=getText(formData,"back_layout"),backDivider=getText(formData,"back_divider"),backIcons=getText(formData,"back_icons"),backScale=Number(getText(formData,"back_scale"));
+      if(!["signature","executive","modern"].includes(backLayout)||!["0","1"].includes(backDivider)||!["0","1"].includes(backIcons)||!Number.isInteger(backScale)||backScale<60||backScale>200||backScale%5!==0||backLayout==="signature"&&backIcons==="1")return jsonResponse({ok:false,error:"Choose valid back design settings."},400);
+      engraving={frontMode,frontName,backLogo:backLogo==="1",backLayout,backDivider:backDivider==="1",backIcons:backIcons==="1",backScale,reviewed:true};
       if(frontMode==="logo"||engraving.backLogo){
         const original=formData.get("artwork");
         if(!(original instanceof File)||!original.size)return jsonResponse({ok:false,error:"Please upload your logo before submitting your request."},400);

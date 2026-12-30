@@ -17,7 +17,7 @@ function png(width=1200,height=750){
 const card=png(),logo=png(40,40),host="preview.example.com";
 function form(tier="blank",overrides={}){
  const f=new FormData();
- const values={name:"Synthetic Test",email:"test@example.com",phone:"+1 614 555 0100",product:"Runi Tap Digital Card",quantity:"1",message:"TEST: simulated engraving quote",studio_card:"1",front_mode:"name",front_name:"Example Studio",back_logo:"0",design_reviewed:"1",card_tier:tier,"cf-turnstile-response":"mock-token",...(tier==="direct"?{direct_url:"https://example.com/contact",destination_confirmed:"1"}:{}),...overrides};
+ const values={name:"Synthetic Test",email:"test@example.com",phone:"+1 614 555 0100",product:"Runi Tap Digital Card",quantity:"1",message:"TEST: simulated engraving quote",studio_card:"1",front_mode:"name",front_name:"Example Studio",back_logo:"0",back_layout:"signature",back_divider:"1",back_icons:"0",back_scale:"100",design_reviewed:"1",card_tier:tier,"cf-turnstile-response":"mock-token",...(tier==="direct"?{direct_url:"https://example.com/contact",destination_confirmed:"1"}:{}),...overrides};
  for(const [key,value] of Object.entries(values))if(value!==null)f.set(key,String(value));
  f.set("preview_front",new Blob([card],{type:"image/png"}),"front.png");
  f.set("preview_back",new Blob([card],{type:"image/png"}),"back.png");
@@ -48,17 +48,17 @@ test("Blank quote stores exact front/back PNGs, correct pricing and sends notifi
  const h=harness(t);const r=await h.send(form("blank",{quantity:"2"}));
  assert.equal(r.status,201);assert.equal(r.body.ok,true);assert.equal(r.body.notificationSent,true);
  const rec=h.record();assert.equal(rec.quoteId,r.body.quoteId);assert.equal(rec.tapOrder.tier,"blank");assert.equal(rec.tapOrder.pricingCents.total,7998);assert.equal(rec.tapOrder.destination,null);assert.equal(rec.artwork,null);
- assert.equal(rec.engraving.frontName,"Example Studio");assert.equal(rec.engraving.reviewed,true);
+ assert.equal(rec.engraving.frontName,"Example Studio");assert.equal(rec.engraving.reviewed,true);assert.equal(rec.engraving.backLayout,"signature");assert.equal(rec.engraving.backDivider,true);
  for(const side of ["front","back"]){assert.deepEqual(h.saved.get(rec.previews[side].key),card);assert.equal(rec.previews[side].width,1200);}
  assert.deepEqual(h.notifications,[rec]);assert.equal(h.verification.length,1);
 });
 test("Direct quote stores original artwork, permanent destination and optional database order",async t=>{
- const h=harness(t,{db:true});const f=form("direct",{quantity:"3",front_mode:"logo",front_name:null,back_logo:"1",direct_url:"https://example.com/contact"});
+ const h=harness(t,{db:true});const f=form("direct",{quantity:"3",front_mode:"logo",front_name:null,back_logo:"1",back_layout:"modern",back_icons:"1",direct_url:"https://example.com/contact"});
  f.set("artwork",new Blob([logo],{type:"image/png"}),"logo.png");
  f.set("estimated_total","1"); // deliberately forged client estimate
  const r=await h.send(f);assert.equal(r.status,201);
  const rec=h.record();assert.equal(rec.tapOrder.pricingCents.total,14997);assert.equal(rec.tapOrder.destination,"https://example.com/contact");assert.equal(rec.tapOrder.destinationConfirmed,true);
- assert.equal(rec.engraving.backLogo,true);assert.deepEqual(h.saved.get(rec.artwork.key),logo);assert.deepEqual(h.notifications,[rec]);
+ assert.equal(rec.engraving.backLogo,true);assert.equal(rec.engraving.backLayout,"modern");assert.equal(rec.engraving.backIcons,true);assert.deepEqual(h.saved.get(rec.artwork.key),logo);assert.deepEqual(h.notifications,[rec]);
  assert.equal(h.orders.length,1);assert.ok(h.orders[0].args.includes(14997));assert.ok(h.orders[0].args.includes("https://example.com/contact"));
 });
 test("invalid engraving selections, missing approval/name/logo and invalid price inputs never create quotes",async t=>{
@@ -67,6 +67,8 @@ test("invalid engraving selections, missing approval/name/logo and invalid price
  [{front_mode:"logo"},/upload your logo/i],
  [{back_logo:"1"},/upload your logo/i],
  [{front_name:""},/name to engrave/i],
+ [{back_layout:"unknown"},/back design/i],
+ [{back_scale:"500"},/back design/i],
  [{design_reviewed:null},/review/i],
  [{phone:""},/phone/i],
  [{quantity:"0"},/quantity/i],

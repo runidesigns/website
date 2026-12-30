@@ -18,8 +18,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 </fieldset>
 <fieldset class="design-group"><legend>01 · Front design</legend><div class="choice-row"><label class="choice"><input type="radio" name="front-mode" value="name" checked /><span>Engrave a name</span></label><label class="choice"><input type="radio" name="front-mode" value="logo" /><span>Engrave a logo</span></label></div>
 <div id="front-text-controls"><label>Name or business<input id="front-name" maxlength="35" placeholder="Your name or brand" /></label><label>Font style<select id="front-font"><option value="arial">Arial Bold</option><option value="helvetica">Helvetica</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia Bold</option><option value="times">Times New Roman</option><option value="italic">Georgia Italic</option><option value="courier">Courier New</option></select></label><p class="tap-note">Choose a font to see it on your card.</p></div><div class="inline-artwork" id="front-upload" hidden><UploadPicker id="front-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="front-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="front-logo-status" class="tap-note" role="status"></p><button type="button" id="front-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p><label class="logo-size-label"><span>Front logo size</span><output id="front-logo-size-value" for="front-logo-size">75%</output><input type="range" id="front-logo-size" min="25" max="100" step="5" value="75" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Size is relative to the safe engraving area.</p></div></fieldset>
-<fieldset class="design-group"><legend>02 · Back design</legend><label class="choice"><input type="checkbox" id="back-logo" /><span>Include my logo on the back</span></label><div class="inline-artwork" id="back-upload" hidden><UploadPicker id="back-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="back-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="back-logo-status" class="tap-note" role="status"></p><button type="button" id="back-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p></div><p class="tap-note">Add only the details you want engraved. All fields are optional.</p>
-<div class="info-fields"><label>Name or business<input id="back-name" maxlength="36" placeholder="Your name or business" /></label><label>Job title<input id="back-title" maxlength="36" placeholder="Founder, designer, etc." /></label><label>Phone<input id="back-phone" type="tel" maxlength="28" placeholder="Phone number" /></label><label>Email<input id="back-email" type="email" maxlength="54" placeholder="Email address" /></label><label>Website<input id="back-website" maxlength="48" placeholder="Website address" /></label><label>Social handle<input id="back-social" maxlength="36" placeholder="@yourbusiness" /></label></div><label>Additional line<input id="back-extra" maxlength="52" placeholder="Tagline or business information" /></label><label class="logo-size-label"><span>Back information size</span><output id="back-info-size-value" for="back-info-size">100%</output><input type="range" id="back-info-size" min="60" max="200" step="5" value="100" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Resizes all contact information together. Text is automatically limited to the available space.</p></fieldset>
+<fieldset class="design-group"><legend>02 · Back design</legend><p class="tap-note">Choose a layout for the back of your card.</p><div class="back-layout-grid" role="group" aria-label="Back design layout">
+{[{key:"signature",title:"Signature",desc:"Centered and balanced"},{key:"executive",title:"Executive",desc:"Classic and professional"},{key:"modern",title:"Modern",desc:"Contemporary split layout"}].map(item=><label class="back-layout-option"><input type="radio" name="back-layout" value={item.key} checked={item.key==="signature"}/><span class="back-layout-thumb" aria-hidden="true"><svg viewBox="0 0 144 90" fill="none"><rect x="1" y="1" width="142" height="88" rx="7" fill="#e5bc8a" stroke="#bd8b58"/><g stroke="#93643c" opacity=".24"><path d="M5 17h134M5 32h134M5 48h134M5 63h134M5 78h134"/></g>{item.key==="signature"?<g stroke="#623617" stroke-linecap="round"><circle cx="72" cy="17" r="6" fill="#623617"/><path d="M48 31h48" stroke-width="4"/><path d="M59 39h26M65 47h14M48 56h48M51 63h42M55 70h34" stroke-width="1.7"/></g>:item.key==="executive"?<g stroke="#623617" stroke-linecap="round"><circle cx="119" cy="21" r="8" fill="#623617"/><path d="M12 23h65" stroke-width="4"/><path d="M12 32h33M12 43h20M12 52h72M12 60h60M12 68h47" stroke-width="1.7"/></g>:<g stroke="#623617" stroke-linecap="round"><circle cx="29" cy="42" r="15" fill="#623617"/><path d="M52 12v65M62 24h66" stroke-width="2.5"/><path d="M62 34h35M62 46h65M62 55h55M62 64h40" stroke-width="1.7"/></g>}<text x="72" y="82" fill="#623617" text-anchor="middle" font-size="6.5" font-weight="800" font-style="italic">runitap.</text></svg></span><span class="back-layout-copy"><strong>{item.title}</strong><small>{item.desc}</small></span></label>)}
+</div><label class="choice"><input type="checkbox" id="back-divider" checked/><span>Include a subtle divider</span></label><label class="choice" id="back-icons-control" hidden><input type="checkbox" id="back-icons"/><span>Include minimalist contact icons</span></label><label class="choice"><input type="checkbox" id="back-logo" /><span>Include my logo on the back</span></label><div class="inline-artwork" id="back-upload" hidden><UploadPicker id="back-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="back-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="back-logo-status" class="tap-note" role="status"></p><button type="button" id="back-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p></div><p class="tap-note">Add only the details you want engraved. All fields are optional.</p>
+<div class="info-fields"><label>Name or business<input id="back-name" maxlength="36" placeholder="Your name or business" /></label><label>Job title<input id="back-title" maxlength="36" placeholder="Founder, designer, etc." /></label><label>Phone<input id="back-phone" type="tel" maxlength="28" placeholder="Phone number" /></label><label>Email<input id="back-email" type="email" maxlength="54" placeholder="Email address" /></label><label>Website<input id="back-website" maxlength="48" placeholder="Website address" /></label><label>Social handle<input id="back-social" maxlength="36" placeholder="@yourbusiness" /></label></div><label>Additional line<input id="back-extra" maxlength="52" placeholder="Tagline or business information" /></label><label class="logo-size-label"><span>Back information size</span><output id="back-info-size-value" for="back-info-size">100%</output><input type="range" id="back-info-size" min="60" max="200" step="5" value="100" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Adjusts the overall typography while preserving the layout. Text automatically fits within the safe engraving area.</p><p id="back-layout-status" class="tap-note" role="status" aria-live="polite"></p></fieldset>
 <div id="logo-controls" hidden><aside class="artwork-note"><strong>Designed for engraving</strong><p>Logos are engraved in one natural burn tone, not in color. Fine lines, small text, gradients and intricate artwork may need to be simplified for a clear result. The preview is approximate; we review your original artwork and confirm any necessary changes with you before production.</p></aside><p class="tap-note">Your original artwork will be included automatically with your request.</p></div>
 <ProfileComposer /></div><p id="card-note" class="tap-note">Concept preview only. Natural wood grain and engraved tones may vary. Confirm final artwork and NFC availability with us.</p><p id="display-note" class="tap-note" hidden>Concept preview only. Decorative scan symbol is not a QR code. Confirm materials, colors and NFC availability with us.</p><form id="studio-quote" action="/api/quote" method="POST" enctype="multipart/form-data" class="design-group">
 <h3>Request your quote</h3><p class="tap-note" id="card-submit-note">Your front and back previews, design settings and original logo are included with your request.</p>
@@ -38,6 +40,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 </TapLayout>
 <script>
 import {estimate,money,directUrl} from "../../../../shared/runi-tap.mjs";
+import {planBack} from "../../../../shared/runi-back-layout.mjs";
 import {profileComposer} from "../../../scripts/profile-composer.js";
 import "../../../../public/styles/runi-profile.css";
 const style=document.querySelector<HTMLSelectElement>("#style")!,finish=document.querySelector<HTMLSelectElement>("#finish")!,base=document.querySelector<HTMLSelectElement>("#base")!,name=document.querySelector<HTMLInputElement>("#name")!,purpose=document.querySelector<HTMLSelectElement>("#purpose")!;
@@ -53,7 +56,10 @@ const frontCard=byId<HTMLCanvasElement>("front-card"),backCard=byId<HTMLCanvasEl
 const studioForm=byId<HTMLFormElement>("studio-quote"),submit=byId<HTMLButtonElement>("studio-submit"),studioStatus=byId<HTMLElement>("studio-status");
 const reviewed=studioForm.querySelector<HTMLInputElement>('[name="reviewed"]')!;
 let logoBusy=false,submitting=false,submitted=false;
-let effectiveBackSize=0;
+let effectiveBackSize=0,backFits=true;
+const backLayoutInputs=Array.from(document.querySelectorAll<HTMLInputElement>('input[name="back-layout"]'));
+const backDivider=byId<HTMLInputElement>("back-divider"),backIcons=byId<HTMLInputElement>("back-icons");
+const backLayout=()=>backLayoutInputs.find(el=>el.checked)?.value||"signature";
 const fontStyles:Record<string,[string,string,string]>={arial:["Arial, sans-serif","700","normal"],helvetica:["Helvetica, Arial, sans-serif","500","normal"],trebuchet:["Trebuchet MS, Arial, sans-serif","700","normal"],georgia:["Georgia, serif","700","normal"],times:["Times New Roman, serif","400","normal"],italic:["Georgia, serif","400","italic"],courier:["Courier New, monospace","700","normal"]};
 const backFields=["name","title","phone","email","website","social","extra"];
 const backInputs=backFields.map(key=>byId<HTMLInputElement>("back-"+key));
@@ -99,6 +105,14 @@ function wrapText(ctx:CanvasRenderingContext2D,text:string,max:number){
 function placeholder(ctx:CanvasRenderingContext2D,label:string,x:number,y:number){
   ctx.save();ctx.globalAlpha=.64;ctx.font="italic 18px Arial, sans-serif";ctx.fillText(label,x,y);ctx.restore();
 }
+function drawContactIcon(ctx:CanvasRenderingContext2D,key:string,x:number,y:number,size:number){
+  ctx.save();ctx.translate(x,y);ctx.scale(size/16,size/16);ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();
+  if(key==="phone"){ctx.moveTo(-5,-6);ctx.lineTo(-2,-7);ctx.lineTo(0,-3);ctx.lineTo(-2,-1);ctx.quadraticCurveTo(0,2,3,3);ctx.lineTo(5,1);ctx.lineTo(7,4);ctx.lineTo(5,7);ctx.quadraticCurveTo(-5,7,-7,-3);ctx.closePath();}
+  else if(key==="email"){ctx.rect(-7,-5,14,10);ctx.moveTo(-7,-5);ctx.lineTo(0,1);ctx.lineTo(7,-5);}
+  else if(key==="website"){ctx.arc(0,0,6.5,0,Math.PI*2);ctx.moveTo(0,-6.5);ctx.ellipse(0,0,3,6.5,0,-Math.PI/2,Math.PI*1.5);ctx.moveTo(-6.5,0);ctx.lineTo(6.5,0);}
+  else {ctx.roundRect(-6,-6,12,12,3);ctx.moveTo(3,0);ctx.arc(0,0,3,0,Math.PI*2);ctx.moveTo(4,-3.8);ctx.lineTo(4.1,-3.8);}
+  ctx.stroke();ctx.restore();
+}
 function renderCards(){
   if(style.value!=="card"||submitting||submitted)return;
   const front=woodBackground(frontCard),back=woodBackground(backCard);
@@ -115,32 +129,19 @@ function renderCards(){
     while(lines.length*size*1.16>H*.78&&size>12){size-=1;front.font=slant+" "+weight+" "+size+"px "+family;lines=wrapText(front,text,W*.84);}
     lines.forEach((line,i)=>front.fillText(line,W/2,H/2+(i-(lines.length-1)/2)*size*1.16));
   }
-  let top=24;const bottom=H*.82;
-  if(backLogo.checked){
-    if(logoCanvas)fitImage(back,logoCanvas,W*.16,top,W*.68,H*.22);
-    else placeholder(back,es?"Tu logotipo":"Your logo",W/2,top+H*.11);
-    top+=H*.22+10;
+  const plan=planBack({layout:backLayout(),values:Object.fromEntries(backInputs.map((input,i)=>[backFields[i],input.value.trim()])),logo:backLogo.checked,divider:backDivider.checked,icons:backIcons.checked,scale:Number(backInfoSize.value)},(text,font)=>{back.font=font;return back.measureText(text).width;});
+  effectiveBackSize=plan.contactSize;backFits=plan.ok;
+  const status=byId<HTMLElement>("back-layout-status");
+  status.textContent=!plan.ok?(es?"Reduce la información o elige otro diseño para mantener el texto legible.":"Shorten the information or choose another layout to keep the engraving readable."):"";
+  back.save();back.beginPath();back.rect(25,20,430,230);back.clip();
+  if(plan.image){const {x,y,w,h}=plan.image;if(logoCanvas)fitImage(back,logoCanvas,x,y,w,h);else placeholder(back,es?"Tu logotipo":"Your logo",x+w/2,y+h/2);}
+  back.strokeStyle=ink;back.lineWidth=.9;back.lineCap="round";
+  for(const r of plan.rules){back.beginPath();back.moveTo(r.x1,r.y1);back.lineTo(r.x2,r.y2);back.stroke();}
+  for(const row of plan.rows){
+    back.textAlign=row.align as CanvasTextAlign;back.textBaseline="middle";back.font=row.font;back.fillText(row.text,row.x,row.y);
+    if(row.icon)drawContactIcon(back,row.icon,row.iconX,row.y,Math.min(12,row.size));
   }
-  const values=backInputs.map((input,i)=>({text:input.value.trim(),bold:i===0})).filter(item=>item.text);
-  effectiveBackSize=0;
-  if(values.length){
-    let size=15*Number(backInfoSize.value)/100;
-    let lines:{text:string;font:string;height:number}[]=[];
-    function layout(){
-      lines=[];
-      values.forEach(item=>{
-        const px=size*(item.bold?1.24:1);
-        const font=(item.bold?"700 ":"400 ")+px+"px Arial, sans-serif";
-        back.font=font;
-        wrapText(back,item.text,W*.84).forEach(text=>lines.push({text,font,height:px*1.22}));
-      });
-    }
-    layout();
-    while(lines.reduce((sum,line)=>sum+line.height,0)>bottom-top&&size>5){size-=.25;layout();}
-    effectiveBackSize=size;
-    const total=lines.reduce((sum,line)=>sum+line.height,0);let y=top+(bottom-top-total)/2;
-    lines.forEach(line=>{back.font=line.font;back.fillText(line.text,W/2,y+line.height/2);y+=line.height;});
-  }
+  back.restore();back.textAlign="center";back.textBaseline="middle";
   if(markCanvas)fitImage(back,markCanvas,W*.425,H*.885,W*.15,H*.055);
   else{back.font="italic 700 13px Arial, sans-serif";back.fillText("runitap.",W/2,H*.91);}
 }
@@ -161,14 +162,16 @@ function updateCard(){
   frontText.hidden=mode!=="name";
   frontUpload.hidden=mode!=="logo";
   backUpload.hidden=!backLogo.checked;
+  byId<HTMLElement>("back-icons-control").hidden=backLayout()==="signature";
+  backIcons.disabled=backLayout()==="signature";
   sizeValue.textContent=frontLogoSize.value+"%";
   backInfoValue.textContent=backInfoSize.value+"%";
   logoControls.hidden=mode!=="logo"&&!backLogo.checked;
   renderCards();
   invalidateReview();
 }
-frontModes.forEach(el=>el.addEventListener("change",updateCard));
-[frontName,frontFont,frontLogoSize,backInfoSize,backLogo,...backInputs].forEach(el=>el.addEventListener("input",updateCard));
+[...frontModes,...backLayoutInputs].forEach(el=>el.addEventListener("change",updateCard));
+[frontName,frontFont,frontLogoSize,backInfoSize,backLogo,backDivider,backIcons,...backInputs].forEach(el=>el.addEventListener("input",updateCard));
 function showLogoStatus(message:string){
   uploadControls.forEach(control=>{
     control.status.textContent=message;
@@ -229,8 +232,8 @@ uploadControls.forEach(control=>{
 function configuration(){
   if(style.value!=="card")return [style.selectedOptions[0].text,finish.selectedOptions[0].text,base.selectedOptions[0].text,name.value,purpose.value].join(" | ");
   const lines=["Runi Tap wooden NFC smart card","Finish: Natural wood (engraved)","Front: "+(frontMode()==="logo"?"Logo":(frontName.value.trim()||"Name to be confirmed")+" / "+frontFont.selectedOptions[0].text),"Back logo: "+(backLogo.checked?"Yes":"No"),...backInputs.map((input,i)=>input.value.trim()?backFields[i]+": "+input.value.trim():"").filter(Boolean),"Runi Tap mark: bottom of back"];
-  lines.push("Back information size: "+backInfoSize.value+"%");
-  if(effectiveBackSize)lines.push("Rendered back text size: "+effectiveBackSize+" px on a 480 × 300 design canvas (name 1.24×)");
+  lines.push("Back layout: "+backLayout(),"Divider: "+(backDivider.checked?"Yes":"No"),"Contact icons: "+(backLayout()!=="signature"&&backIcons.checked?"Yes":"No"),"Back information size: "+backInfoSize.value+"%");
+  if(effectiveBackSize)lines.push("Rendered back text size: "+effectiveBackSize+" px on a 480 × 300 design canvas (contact text; name and title use separate sizes)");
   if(frontMode()==="logo")lines.push("Front logo size: "+frontLogoSize.value+"% of safe area");
   if(frontMode()==="logo"||backLogo.checked)lines.push(originalLogo?"Artwork: "+originalLogo.name:"Artwork to be supplied");
   return lines.join("\n");
@@ -302,6 +305,7 @@ studioForm.addEventListener("submit",async event=>{
   event.preventDefault();
   if(submitting||submitted)return;
   const isCard=style.value==="card";
+  if(isCard&&!backFits){studioStatus.textContent="Shorten the information or choose another layout to keep the engraving readable.";byId<HTMLElement>("back-layout-status").scrollIntoView({block:"center"});return;}
   if(isCard&&logoBusy){studioStatus.textContent="Your logo is still being prepared. Please try again.";return;}
   if(isCard&&(frontMode()==="logo"||backLogo.checked)&&!originalLogo){const message="Please upload your logo before submitting your request.";studioStatus.textContent=message;studioStatus.dataset.state="error";showLogoStatus(message);uploadControls[frontMode()==="logo"?0:1].file.focus();return;}
   if(isCard&&frontMode()==="name"&&!frontName.value.trim()){studioStatus.textContent="Please enter the name you want engraved on the front.";frontName.focus();return;}
@@ -323,6 +327,10 @@ studioForm.addEventListener("submit",async event=>{
     data.set("design_reviewed",reviewed.checked?"1":"0");
     if(frontMode()==="name")data.set("front_name",frontName.value.trim());
     data.set("back_logo",backLogo.checked?"1":"0");
+    data.set("back_layout",backLayout());
+    data.set("back_divider",backDivider.checked?"1":"0");
+    data.set("back_icons",backLayout()!=="signature"&&backIcons.checked?"1":"0");
+    data.set("back_scale",backInfoSize.value);
     data.set("card_tier",tier());
     if(tier()==="direct"){data.set("direct_url",directUrl(directInput.value.trim())!);data.set("destination_confirmed","1");}
     if(tier()==="connect"){data.set("membership_cycle",cycle.value);data.set("membership_acknowledged","1");}
@@ -353,6 +361,15 @@ studioForm.addEventListener("submit",async event=>{
 });
 </script>
 <style>
+.back-layout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.studio-controls .back-layout-option{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:9px;border:1px solid #c4cdc0;border-radius:13px;background:#fff;cursor:pointer}
+.back-layout-option:has(input:checked){border-color:#789b37;background:#eef2e4;box-shadow:inset 0 0 0 1px #789b37}
+.back-layout-option:focus-within{outline:2px solid #789b37;outline-offset:2px}
+.studio-controls .back-layout-option input{position:absolute;top:12px;right:12px;width:15px;height:15px;margin:0;padding:0;accent-color:#4d6728}
+.back-layout-thumb{display:block;min-width:0}.back-layout-thumb svg{display:block;width:100%;height:auto}
+.back-layout-copy{display:grid;gap:3px;text-align:center}.back-layout-copy strong{font-size:13px}.back-layout-copy small{font-size:10px;color:#536157;font-weight:400;line-height:1.35}
+#back-layout-status:empty{display:none}#back-layout-status{color:#96382b;font-weight:650}
+@media(max-width:430px){.back-layout-grid{gap:6px}.studio-controls .back-layout-option{padding:6px}.back-layout-copy small{font-size:10px}.studio-controls .back-layout-option input{top:7px;right:7px}}
 .tier-options{display:grid;gap:8px}.studio-controls .tier-choice{border:1px solid #c4cdc0;border-radius:12px;padding:12px;margin:0;align-items:start}.tier-choice:has(input:checked){border-color:#789b37;background:#eef2e4}.tier-choice small{display:block;font-weight:400;margin-top:4px;line-height:1.5}.studio-controls [hidden]{display:none!important}#tier-estimate p{margin:6px 0}#direct-settings button{font-size:13px}
 .customizer{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}.studio-preview{min-height:470px;position:sticky;top:105px}.preview-product{display:grid;justify-items:center;filter:drop-shadow(0 18px 22px #18231e28);--face:#18231e;--ink:#f7f5ef;--base:#f7f5ef;}.preview-face{width:min(250px,65vw);aspect-ratio:1.6;display:grid;place-content:center;gap:9px;text-align:center;background:var(--face);color:var(--ink);border:1px solid #8c998c;border-radius:15px;padding:18px;overflow-wrap:anywhere}.preview-face>span{font-size:10px;letter-spacing:.2em}.preview-face strong{font-size:18px}.preview-face small{font-size:12px}#preview-symbol{font-size:35px;line-height:1}.preview-product[data-style="mini"] .preview-face,.preview-product[data-style="elevate"] .preview-face{width:160px;aspect-ratio:.72}.preview-product[data-style="mini"] #preview-symbol,.preview-product[data-style="elevate"] #preview-symbol{font-size:64px}.preview-post,.preview-base{display:none;background:var(--base);border:1px solid #b8c1b4}.preview-product[data-style="elevate"] .preview-post{display:block;width:38px;height:66px}.preview-product:not([data-style="card"]) .preview-base{display:block;width:175px;height:20px;border-radius:6px}.studio-controls label{display:grid;gap:6px;font-size:14px;font-weight:650;margin:15px 0}.studio-controls input,.studio-controls select{width:100%;padding:12px;border:1px solid #c4cdc0;border-radius:10px;background:#f7f5ef;color:#18231e}.studio-controls h2{margin-top:0}@media(max-width:750px){.customizer{grid-template-columns:1fr}.studio-preview{min-height:320px;position:static}}
 .preview-product[data-finish="wood"] .preview-face{background:repeating-linear-gradient(1deg,transparent 0px,rgba(119,68,31,.10) 1px,transparent 3px,transparent 7px),linear-gradient(110deg,#e9bd89,#dca36c 48%,#ebc08a);border-color:#bb854e;}.preview-product[data-finish="wood"] .preview-face strong,.preview-product[data-finish="wood"] .preview-face small{text-shadow:0 .5px 0 #45240f55;}

@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {planBack,backLayouts} from "../shared/runi-back-layout.mjs";
+// Deterministic approximation of canvas measurements; browser visual testing remains required.
+const measure=(text,font)=>Array.from(text).length*Number(font.match(/([\d.]+)px/)[1])*.57;
+const values={name:"Mundo Latino",title:"Designer",phone:"614-555-0100",email:"example@example.com",website:"example.com",social:"@example",extra:"Personalized gifts"};
+test("all back designs preserve hierarchy and safe areas with and without logo",()=>{for(const layout of backLayouts)for(const logo of [true,false]){const p=planBack({layout,logo,values,icons:true,scale:100},measure);assert.equal(p.ok,true,layout+" "+logo);assert.ok(p.rows.find(r=>r.key==="name").size>p.contactSize);assert.equal(!!p.image,logo);for(const r of p.rows){assert.ok(r.y-r.size/2>=20);assert.ok(r.y+r.size/2<=250);assert.ok(r.x>=25&&r.x<=455);}assert.equal(p.icons,layout!=="signature");}});
+test("empty fields collapse and optional dividers and icons are removed",()=>{const p=planBack({layout:"modern",values:{name:"Demo"},logo:false,divider:false,icons:false},measure);assert.equal(p.rows.length,1);assert.equal(p.rules.length,0);assert.equal(p.image,null);assert.equal(p.rows[0].icon,null);});
+test("large requested text fits automatically or warns at readable minimum",()=>{for(const layout of backLayouts){const p=planBack({layout,logo:true,values,scale:200},measure);assert.equal(p.ok,true);assert.ok(p.scale<=200);assert.ok(p.contactSize>=10);}const tooMuch=planBack({layout:"modern",logo:true,values:{name:"A".repeat(36),title:"B".repeat(36),email:"x".repeat(54),website:"w".repeat(48),extra:"e".repeat(52),social:"s".repeat(36),phone:"9".repeat(28)},scale:200},(s,f)=>measure(s,f)*2);assert.equal(tooMuch.ok,false);assert.ok(tooMuch.contactSize>=10);});
