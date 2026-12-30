@@ -1,0 +1,18 @@
+ALTER TABLE tap_orders ADD COLUMN checkout_session_id TEXT;
+ALTER TABLE tap_orders ADD COLUMN checkout_attempt INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE tap_orders ADD COLUMN recurring_consent_at TEXT;
+ALTER TABLE tap_orders ADD COLUMN stripe_customer_id TEXT;
+ALTER TABLE tap_orders ADD COLUMN stripe_payment_method_id TEXT;
+ALTER TABLE tap_orders ADD COLUMN tier TEXT;
+ALTER TABLE tap_orders ADD COLUMN membership_cycle TEXT;
+ALTER TABLE tap_orders ADD COLUMN destination TEXT;
+ALTER TABLE tap_requests ADD COLUMN checkout_session_id TEXT;
+ALTER TABLE tap_requests ADD COLUMN checkout_attempt INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE tap_requests ADD COLUMN payment_id TEXT;
+ALTER TABLE tap_profiles ADD COLUMN activation_started_at TEXT;
+ALTER TABLE tap_profiles ADD COLUMN renewal_event_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE tap_profiles ADD COLUMN content_deleted_at TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS tap_subscription_unique ON tap_profiles(stripe_subscription_id) WHERE stripe_subscription_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS tap_order_payment_unique ON tap_orders(payment_id) WHERE payment_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS tap_request_payment_unique ON tap_requests(payment_id) WHERE payment_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS tap_design_source_unique ON tap_designs(original_order_id);
