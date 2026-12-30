@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {trashDeadline,recoverable,trashMark} from "../shared/runi-lifecycle.mjs";import {purgeTrash} from "../shared/runi-trash.mjs";
+test("seven full business days exclude New Year and weekends",()=>{const t="2026-12-30T16:00:00Z",m=trashMark(null,t,"test");assert.equal(trashDeadline(t),"2027-01-12T05:00:00.000Z");assert.equal(recoverable(m,Date.parse("2027-01-12T04:59:59Z")),true);assert.equal(recoverable(m,Date.parse(m.restoreUntil)),false);});
+test("old irreversible deletions are not retroactively recoverable",()=>{assert.equal(recoverable({state:"deleted"}),false);assert.equal(recoverable({state:"deleted",purging:true,restoreUntil:"2099-01-01"}),false);});
+test("purge is disabled unless explicitly enabled",async()=>{await purgeTrash({RUNI_DB:{prepare(){throw Error("must not query")}},QUOTE_UPLOADS:{}});});

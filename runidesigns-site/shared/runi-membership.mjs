@@ -17,10 +17,12 @@ function holidays(y){
  fixed(1,1);fixed(6,19);fixed(7,4);fixed(11,11);fixed(12,25);nth(1,1,3);nth(2,1,3);nth(9,1,1);nth(10,1,2);nth(11,4,4);
  const may=day(y,5,31);may.setUTCDate(31-(may.getUTCDay()+6)%7);result.add(key(may));return result;
 }
-export function businessGraceEnd(start){
+export function businessDayEnd(start,days=3){
  const p=etParts(start),d=day(p.year,p.month,p.day);let n=0;
- while(n<3){d.setUTCDate(d.getUTCDate()+1);const y=d.getUTCFullYear(),h=new Set([...holidays(y-1),...holidays(y),...holidays(y+1)]);if(![0,6].includes(d.getUTCDay())&&!h.has(key(d)))n++;}
+ while(n<days){d.setUTCDate(d.getUTCDate()+1);const y=d.getUTCFullYear(),h=new Set([...holidays(y-1),...holidays(y),...holidays(y+1)]);if(![0,6].includes(d.getUTCDay())&&!h.has(key(d)))n++;}
  d.setUTCDate(d.getUTCDate()+1);
  for(const hour of [4,5]){const x=new Date(d);x.setUTCHours(hour);const local=etParts(x),h=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",hourCycle:"h23"}).format(x);if(local.year===d.getUTCFullYear()&&local.month===d.getUTCMonth()+1&&local.day===d.getUTCDate()&&h==="00")return x;}
  return new Date(d.getTime()+5*3600000);
 }
+
+export function businessGraceEnd(start){return businessDayEnd(start,3);}

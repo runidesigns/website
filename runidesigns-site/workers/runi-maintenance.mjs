@@ -1,3 +1,4 @@
+import {purgeTrash} from "../shared/runi-trash.mjs";
 import {addMonths} from "../shared/runi-membership.mjs";
 const DAY=86400000,iso=x=>new Date(x).toISOString();
 async function notice(db,row,kind,due,recipients,now){
@@ -11,9 +12,11 @@ async function notice(db,row,kind,due,recipients,now){
 }
 export async function runMaintenance(env,now=Date.now()){
  if(env.RUNI_MAINTENANCE_ENABLED!=="1"||!env.RUNI_DB)return;
+ await purgeTrash(env,now);
  const db=env.RUNI_DB,cfg=Object.fromEntries((await db.prepare("SELECT key,value FROM tap_settings").all()).results.map(x=>[x.key,x.value])),admins=String(env.RUNI_ADMIN_EMAILS||"").split(",").map(x=>x.trim()).filter(Boolean);
  const rows=(await db.prepare("SELECT p.*,a.owner_email FROM tap_profiles p JOIN tap_addresses a USING(slug) WHERE p.membership_status<>'pending' ORDER BY p.slug").all()).results;
  for(const row of rows){
+  const life=cfg["lifecycle:profile:"+row.slug];if(life&&["archived","deleted"].includes(JSON.parse(life).state))continue;
   const customer=cfg.customer_reminders!=="0"?[row.owner_email]:[],admin=cfg.admin_reminders!=="0"?admins:[],both=[...customer,...admin];
   const end=Date.parse(row.paid_until),grace=Date.parse(row.grace_until),activated=Date.parse(row.activated_at);
   if(["active","canceling"].includes(row.membership_status)){
