@@ -1,29 +1,131 @@
 ---
 import {fields,slots} from "../../shared/runi-profile.mjs";
+const groups=[
+  {key:"contact",title:"Contact actions",description:"Call, text, email and WhatsApp.",items:slots.slice(0,4)},
+  {key:"business",title:"Business links",description:"Website, services, bookings, payments and more.",items:slots.slice(4,14)},
+  {key:"social",title:"Social media",description:"Connect your social profiles.",items:slots.slice(14)}
+];
+const placeholders={name:"Your full name",title:"Founder, designer, etc.",business:"Your business name",bio:"Tell visitors a little about yourself or your business.",address:"Street address, city, state",hours:"Mon–Fri, 9 AM–5 PM",category:"e.g. Creative services"};
 ---
-<fieldset class="design-group" id="profile-composer" hidden>
-<legend>03 · Digital profile</legend>
-<p class="tap-note">One signature layout. Customize your information and colors, not the layout.</p>
-<label>Permanent profile address<input id="profile-slug" maxlength="48" placeholder="your-business" autocomplete="off" /></label>
-<p class="tap-note" data-no-translate>runidesigns.com/tap/<strong id="slug-preview">your-business</strong></p>
-<button type="button" class="tap-btn outline" id="slug-check">Check availability</button><p id="slug-status" role="status" class="tap-note"></p>
-<label class="choice"><input type="checkbox" id="slug-confirm"/><span>I understand my profile address is permanent after submission.</span></label>
-{Object.entries(fields).map(([key,label])=><label>{label}{key==="bio"?<textarea data-profile-field={key} maxlength="500" rows="3"/>:<input data-profile-field={key} maxlength={key==="address"?180:100}/>}</label>)}
-<label>Profile image<select id="profile-image-mode"><option value="logo">Business logo</option><option value="photo">Profile photo</option></select></label>
-<label>Upload full-color logo or photo<input type="file" id="profile-image" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" /></label>
-<button type="button" id="profile-reuse" class="tap-btn outline">Use my engraving artwork</button><p class="tap-note" id="profile-image-status" role="status">Optional. Original logo proportions are preserved.</p>
-<label>Color scheme<select id="profile-palette"></select></label>
-<div id="profile-swatches" class="profile-swatches" aria-hidden="true"></div>
-<h3>Profile links</h3><p id="profile-counter" aria-live="polite" data-no-translate>0 / 12</p><p class="tap-note">Choose up to 12 links. Basic information and Save Contact do not count.</p>
-{slots.map(([key,label,type])=><label>{label}<input data-profile-link={key} type={type==="url"?"url":type==="email"?"email":"tel"} maxlength="2048" placeholder={type==="url"?"https://":type==="email"?"name@example.com":"+1 555 555 5555"}/></label>)}
-<label>Custom link label<input id="profile-custom-label" maxlength="40"/></label>
-<h3>Optional public Showcase</h3><label class="choice"><input type="checkbox" id="showcase-enabled"/><span>Feature my business in the Runi Tap Showcase.</span></label>
-<div id="showcase-fields" hidden><p class="tap-note">Select only the information you want publicly visible. Your full contact profile is unlisted, but anyone with its URL can open it.</p>
-{Object.entries(fields).map(([key,label])=><label class="choice"><input type="checkbox" data-public-field={key}/><span>{label}</span></label>)}
-<label class="choice"><input type="checkbox" id="public-image"/><span>Profile image</span></label>
-{slots.map(([key,label])=><label class="choice"><input type="checkbox" data-public-link={key}/><span>{label}</span></label>)}
-<label class="choice"><input type="checkbox" id="public-save"/><span>Save Contact (public information only)</span></label></div>
-<p id="profile-error" class="tap-note" role="status"></p>
-<a class="tap-btn outline profile-preview-jump" href="#profile-preview-panel">View digital profile preview ↑</a>
+<fieldset class="design-group profile-composer" id="profile-composer" hidden>
+  <legend>03 · Digital profile</legend>
+  <p class="tap-note profile-intro">One signature layout. Customize your information and colors, not the layout.</p>
+  <section class="profile-section" aria-labelledby="profile-address-heading">
+    <div class="profile-section-heading"><span class="section-number">01</span><div><h3 id="profile-address-heading">Your permanent address</h3><p>Choose the link that your physical card will open.</p></div></div>
+    <label class="profile-field" for="profile-slug">Permanent profile address</label>
+    <div class="profile-address-input"><span data-no-translate>runidesigns.com/tap/</span><input id="profile-slug" maxlength="48" placeholder="your-business" autocomplete="off" spellcheck="false" autocapitalize="none" /></div>
+    <p class="tap-note profile-address-result" data-no-translate>runidesigns.com/tap/<strong id="slug-preview">your-business</strong></p>
+    <div class="profile-inline-actions"><button type="button" class="tap-btn outline profile-small-button" id="slug-check">Check availability</button><p id="slug-status" role="status" class="tap-note"></p></div>
+    <label class="profile-choice profile-lock"><input type="checkbox" id="slug-confirm"/><span>I understand my profile address is permanent after submission.</span></label>
+  </section>
+
+  <section class="profile-section" aria-labelledby="profile-info-heading">
+    <div class="profile-section-heading"><span class="section-number">02</span><div><h3 id="profile-info-heading">Profile information</h3><p>Introduce yourself or your business. Leave unused fields empty.</p></div></div>
+    <div class="profile-field-grid">
+    {Object.entries(fields).map(([key,label])=><label class:list={["profile-field",["bio","business","address"].includes(key)&&"profile-field-wide"]}><span>{label}</span>{key==="bio"?<textarea data-profile-field={key} maxlength="500" rows="4" placeholder={placeholders[key]}/>:<input data-profile-field={key} maxlength={key==="address"?180:100} placeholder={placeholders[key]}/>}</label>)}
+    </div>
+  </section>
+
+  <section class="profile-section" aria-labelledby="profile-brand-heading">
+    <div class="profile-section-heading"><span class="section-number">03</span><div><h3 id="profile-brand-heading">Make it yours</h3><p>Use your original colors and artwork for your digital profile.</p></div></div>
+    <label class="profile-field"><span>Profile image</span><select id="profile-image-mode"><option value="logo">Business logo</option><option value="photo">Profile photo</option></select></label>
+    <div class="profile-upload">
+      <label class="profile-field"><span>Upload full-color logo or photo</span><input type="file" id="profile-image" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" /></label>
+      <p class="tap-note">PNG, JPG or SVG · Up to 10 MB</p>
+      <button type="button" id="profile-reuse" class="tap-btn outline profile-small-button">Use my engraving artwork</button>
+      <p class="tap-note" id="profile-image-status" role="status">Optional. Original logo proportions are preserved.</p>
+    </div>
+    <div class="profile-color-row"><label class="profile-field"><span>Color scheme</span><select id="profile-palette"></select></label><div id="profile-swatches" class="profile-swatches" aria-hidden="true"></div></div>
+  </section>
+
+  <section class="profile-section" aria-labelledby="profile-links-heading">
+    <div class="profile-section-heading"><span class="section-number">04</span><div><h3 id="profile-links-heading">Profile links</h3><p>Choose up to 12 links. Basic information and Save Contact do not count.</p></div></div>
+    <div class="profile-limit"><div class="profile-limit-top"><strong id="profile-counter" aria-live="polite" data-no-translate>0 / 12</strong><span class="tap-note">Links used</span></div><div class="profile-meter" aria-hidden="true">{Array.from({length:12},()=><span></span>)}</div></div>
+    <div class="profile-link-groups">
+      {groups.map(group=><details class="profile-link-group" open={group.key==="contact"}><summary><span class="profile-group-copy"><strong>{group.title}</strong><small>{group.description}</small></span><span class="profile-group-count" data-group-count={group.key} data-no-translate>0</span><span class="profile-chevron" aria-hidden="true"></span></summary><div class="profile-field-grid profile-group-fields">
+        {group.items.map(([key,label,type])=><label class="profile-field"><span>{label}</span><input data-profile-link={key} data-link-group={group.key} type={type==="url"?"url":type==="email"?"email":"tel"} maxlength="2048" placeholder={type==="url"?"https://":type==="email"?"name@example.com":"+1 555 555 5555"}/></label>)}
+        {group.key==="business"&&<label class="profile-field profile-field-wide"><span>Custom link label</span><input id="profile-custom-label" maxlength="40" placeholder="e.g. My brochure"/></label>}
+      </div></details>)}
+    </div>
+  </section>
+
+  <section class="profile-section" aria-labelledby="profile-showcase-heading">
+    <div class="profile-section-heading"><span class="section-number">05</span><div><h3 id="profile-showcase-heading">Optional public Showcase</h3><p>Control exactly what you share with the public.</p></div></div>
+    <label class="profile-choice profile-showcase-toggle"><input type="checkbox" id="showcase-enabled"/><span>Feature my business in the Runi Tap Showcase.</span></label>
+    <div id="showcase-fields" hidden>
+      <p class="tap-note">Select only the information you want publicly visible. Your full contact profile is unlisted, but anyone with its URL can open it.</p>
+      <p class="profile-subheading">Profile information</p><div class="profile-privacy-grid">
+      {Object.entries(fields).map(([key,label])=><label class="profile-choice"><input type="checkbox" data-public-field={key}/><span>{label}</span></label>)}
+      <label class="profile-choice"><input type="checkbox" id="public-image"/><span>Profile image</span></label>
+      </div><p class="profile-subheading">Profile links</p><div class="profile-privacy-grid">
+      {slots.map(([key,label])=><label class="profile-choice"><input type="checkbox" data-public-link={key}/><span>{label}</span></label>)}
+      <label class="profile-choice profile-field-wide"><input type="checkbox" id="public-save"/><span>Save Contact (public information only)</span></label></div>
+    </div>
+  </section>
+  <p id="profile-error" class="tap-note" role="status"></p>
+  <a class="tap-btn outline profile-preview-jump" href="#profile-preview-panel">View digital profile preview ↑</a>
 </fieldset>
-<style>.profile-swatches{display:flex;gap:8px;margin-bottom:16px}.profile-swatches span{width:36px;height:36px;border:1px solid #acb7a5;border-radius:8px}#profile-counter{font-weight:750;color:#36533c}#profile-error{color:#96382b}.profile-preview-jump{margin-top:12px}</style>
+<style>
+/* Component-local rules: the parent Astro page's scoped CSS cannot style these inputs. */
+.profile-composer{border:0;border-top:1px solid #dce1d8;padding:18px 0 0;margin:24px 0 0;min-width:0;max-width:100%}
+.profile-composer[hidden],.profile-composer [hidden]{display:none!important}
+.profile-composer legend{font-size:17px;font-weight:750;padding:0 8px 0 0}
+.profile-composer .profile-intro{margin:0 0 18px}
+.profile-section{border:1px solid #dce1d8;border-radius:16px;background:#fff;padding:16px;margin:0 0 12px;min-width:0}
+.profile-section-heading{display:flex;gap:10px;align-items:flex-start;margin-bottom:15px}
+.section-number{flex:none;display:grid;place-items:center;width:31px;height:31px;background:#e9eddf;color:#36533c;border-radius:9px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.profile-composer .profile-section-heading h3{font-size:17px;line-height:1.3;letter-spacing:-.025em;margin:0 0 3px;color:#18231e}
+.profile-composer .profile-section-heading p{font-size:12px;line-height:1.5;margin:0;color:#536157}
+.profile-field{display:grid;gap:6px;min-width:0;margin:0;font-size:13px;font-weight:650;color:#18231e}
+.profile-section>.profile-field{margin-bottom:10px}
+.profile-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-field-wide{grid-column:1/-1}
+.profile-composer input:not([type=checkbox]),.profile-composer select,.profile-composer textarea{display:block;width:100%;min-width:0;max-width:100%;padding:11px 12px;border:1px solid #c4cdc0;border-radius:10px;background:#f7f5ef;color:#18231e;line-height:1.5;font:inherit;font-weight:400;font-size:14px;box-sizing:border-box}
+.profile-composer textarea{resize:vertical;min-height:88px}
+.profile-composer input::placeholder,.profile-composer textarea::placeholder{color:#667368;opacity:1}
+.profile-composer input:focus,.profile-composer textarea:focus,.profile-composer select:focus{border-color:#789b37;outline:2px solid #789b37;outline-offset:1px}
+.profile-address-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid #c4cdc0;border-radius:10px;background:#f7f5ef;padding:9px 11px;margin-top:6px}
+.profile-address-input>span{font-size:12px;color:#536157;overflow-wrap:anywhere}
+.profile-composer .profile-address-input input{flex:1 1 100px;width:auto;border:0;padding:3px 0;border-radius:3px;background:transparent}
+.profile-address-result{overflow-wrap:anywhere;margin:8px 0!important}
+.profile-inline-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.profile-inline-actions p{flex:1 1 100px;margin:0;overflow-wrap:anywhere}
+.profile-composer .profile-small-button{min-height:37px;padding:8px 13px;font-size:12px;line-height:1.4}
+.profile-choice{display:flex;align-items:flex-start;gap:8px;border:1px solid #c4cdc0;background:#fff;padding:10px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;line-height:1.45;color:#18231e;min-width:0;margin:0}
+.profile-choice input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#4d6728;margin:1px 0 0}
+.profile-choice:has(input:checked){background:#eef2e4;border-color:#789b37}
+.profile-lock,.profile-showcase-toggle{margin-top:12px;background:#f7f5ef}
+.profile-upload{padding:12px;border:1px dashed #acb7a5;border-radius:12px;background:#f7f5ef;margin:12px 0}
+.profile-upload .tap-note{margin:7px 0}
+.profile-composer input[type=file]{font-size:12px;padding:6px;background:#fff}
+.profile-composer input[type=file]::file-selector-button{border:0;border-radius:7px;background:#e4e9d8;color:#18231e;font:inherit;font-weight:650;padding:7px 9px;margin-right:7px;cursor:pointer}
+.profile-color-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.profile-swatches{display:flex;gap:5px;padding-bottom:5px;flex:none}
+.profile-swatches span{width:28px;height:28px;border:1px solid #acb7a5;border-radius:7px}
+.profile-limit{background:#f7f5ef;border:1px solid #dce1d8;padding:12px;border-radius:12px;margin-bottom:14px}
+.profile-limit-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+#profile-counter{font-size:18px;font-weight:750;color:#36533c;font-variant-numeric:tabular-nums}
+.profile-meter{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.profile-meter span{height:6px;border-radius:999px;background:#dce1d8}
+.profile-meter span.used{background:#789b37}
+.profile-limit[data-over="true"] #profile-counter{color:#96382b}
+.profile-limit[data-over="true"] .profile-meter span.used{background:#96382b}
+.profile-link-groups{display:grid;gap:8px}
+.profile-link-group{border:1px solid #dce1d8;border-radius:12px;background:#fff;overflow:hidden}
+.profile-link-group summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:12px;min-width:0}
+.profile-link-group summary::-webkit-details-marker{display:none}
+.profile-group-copy{display:grid;flex:1;min-width:0;gap:2px}
+.profile-group-copy strong{font-size:13px;color:#18231e}
+.profile-group-copy small{font-size:11px;line-height:1.4;color:#536157}
+.profile-group-count{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:8px;background:#e9eddf;color:#36533c;font-size:12px;font-weight:750}
+.profile-chevron{width:7px;height:7px;border-right:2px solid #536157;border-bottom:2px solid #536157;transform:rotate(45deg);margin:0 3px 3px}
+.profile-link-group[open] .profile-chevron{transform:rotate(225deg);margin:4px 3px 0}
+.profile-link-group[open] summary{background:#f7f5ef}
+.profile-group-fields{border-top:1px solid #dce1d8;padding:12px}
+.profile-privacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.profile-subheading{font-size:13px;font-weight:750;margin:16px 0 8px;color:#18231e!important}
+#profile-error{color:#96382b;overflow-wrap:anywhere}
+#profile-error:empty{display:none}
+.profile-preview-jump{margin-top:8px}
+@media(max-width:1000px) and (min-width:751px),(max-width:500px){.profile-field-grid,.profile-privacy-grid{grid-template-columns:1fr}.profile-color-row{grid-template-columns:1fr}.profile-swatches{padding-bottom:0}.profile-section{padding:13px}}
+</style>
