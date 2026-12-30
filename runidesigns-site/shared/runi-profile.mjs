@@ -12,7 +12,7 @@ const clean=(s,max)=>typeof s==="string"?s.trim().slice(0,max):"";
 const hex=s=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s);
 function luminance(hex){const n=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*n[0]+.7152*n[1]+.0722*n[2];}
 export function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-export function bestInk(bg){return contrast(bg,"#ffffff")>=contrast(bg,"#18231e")?"#ffffff":contrast(bg,"#18231e")>=4.5?"#18231e":"#000000";}
+export function bestInk(bg){const choices=["#18231e","#ffffff","#000000"].map(ink=>({ink,ratio:contrast(bg,ink)}));return choices.find(c=>c.ink==="#18231e"&&c.ratio>=4.5)?.ink||choices.sort((a,b)=>b.ratio-a.ratio)[0].ink;}
 function mix(a,b,t){return "#"+a.slice(1).match(/../g).map((x,i)=>Math.round(parseInt(x,16)*(1-t)+parseInt(b.slice(1).match(/../g)[i],16)*t).toString(16).padStart(2,"0")).join("");}
 export function palettes(primary="#789b37",secondary="#18231e"){
   if(!hex(primary))primary="#789b37";if(!hex(secondary))secondary="#18231e";

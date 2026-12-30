@@ -273,8 +273,8 @@ export async function onRequest(context) {
 
       if (
         !turnstileResult.success ||
-        (turnstileResult.action &&
-          turnstileResult.action !== TURNSTILE_ACTION)
+        turnstileResult.action !== TURNSTILE_ACTION ||
+        turnstileResult.hostname !== new URL(request.url).hostname
       ) {
         console.warn("Turnstile rejected a quote request:", {
           action: turnstileResult.action,
@@ -290,8 +290,7 @@ export async function onRequest(context) {
         );
       }
     } else {
-      if (getText(formData,"studio_card")==="1") return jsonResponse({ok:false,error:"Human verification is temporarily unavailable."},503);
-      console.warn("TURNSTILE_SECRET_KEY is not configured; Turnstile verification was skipped.");
+      return jsonResponse({ok:false,error:"Human verification is temporarily unavailable."},503);
     }
 
     if (!name || !email || !product || !message) {
@@ -484,7 +483,7 @@ export async function onRequest(context) {
       try{
         await env.RUNI_DB.batch([
           env.RUNI_DB.prepare("INSERT INTO tap_addresses(slug,quote_id,owner_email,reserved_at) VALUES(?,?,?,?)").bind(profileSlug,quoteId,email.toLowerCase(),createdAt),
-          env.RUNI_DB.prepare("INSERT INTO tap_profiles(slug,content_json,image_key,created_at,updated_at,cycle,grace_visible) VALUES(?,?,?,?,?,?,COALESCE((SELECT CAST(value AS INTEGER) FROM tap_settings WHERE key='grace_visible'),0))").bind(profileSlug,JSON.stringify(digitalProfile),profileImageKey,createdAt,createdAt,tapOrder.membershipCycle),
+          env.RUNI_DB.prepare("INSERT INTO tap_profiles(slug,content_json,image_key,created_at,updated_at,cycle,grace_visible,showcase_id) VALUES(?,?,?,?,?,?,COALESCE((SELECT CAST(value AS INTEGER) FROM tap_settings WHERE key='grace_visible'),0),?)").bind(profileSlug,JSON.stringify(digitalProfile),profileImageKey,createdAt,createdAt,tapOrder.membershipCycle,crypto.randomUUID().replace(/-/g,"")),
           env.RUNI_DB.prepare("INSERT INTO tap_orders(id,slug,owner_email,quote_key,created_at,amount_cents,quantity,updated_at,tier,membership_cycle,destination) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(quoteId,profileSlug,email.toLowerCase(),recordKey,createdAt,tapOrder.pricingCents.total,tapOrder.quantity,createdAt,"connect",tapOrder.membershipCycle,"https://runidesigns.com/tap/"+profileSlug)
         ]);
       }catch(error){

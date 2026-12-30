@@ -5,10 +5,10 @@ const html=(body,status=200)=>new Response('<!doctype html><html lang="en"><head
 export async function serveProfile(context,publicView=false){
  const {request,env,params}=context,slug=String(params.slug||"");
  if(!publicView&&slug==="mundo-latino")return context.next();
- if(!validSlug(slug)||!env.RUNI_DB)return html('<p>This digital profile is currently unavailable.</p>',404);
+ if(!(publicView?/^[a-f0-9]{32}$/.test(slug):validSlug(slug))||!env.RUNI_DB)return html('<p>This digital profile is currently unavailable.</p>',404);
  try{
- const row=await env.RUNI_DB.prepare("SELECT * FROM tap_profiles WHERE slug=?").bind(slug).first();
- if(!profileVisible(row)||publicView&&!row.showcase_approved)return html('<p>This digital profile is currently unavailable.</p>',404);
+ const row=await env.RUNI_DB.prepare(publicView?"SELECT * FROM tap_profiles WHERE showcase_id=?":"SELECT * FROM tap_profiles WHERE slug=?").bind(slug).first();
+ if(!profileVisible(row)||publicView&&(!row.showcase_approved||row.membership_status==="expired"||!row.showcase_id))return html('<p>This digital profile is currently unavailable.</p>',404);
  const p=projection(JSON.parse(row.content_json),publicView);
  if(!p)return html('<p>This digital profile is currently unavailable.</p>',404);
  const url=new URL(request.url),asset=url.searchParams.get("asset");
