@@ -1,4 +1,9 @@
 const es = {
+  "NFC / QR profile preview": "Vista previa del perfil NFC / QR",
+  "Preview view": "Vista previa",
+  "NFC / QR profile": "Perfil NFC / QR",
+  "Public Showcase": "Vitrina pública",
+  "View digital profile preview ↑": "Ver vista previa del perfil digital ↑",
   "Permanent profile address":"Dirección permanente del perfil",
   "Check availability":"Verificar disponibilidad",
   "I understand my profile address is permanent after submission.":"Entiendo que la dirección de mi perfil es permanente después del envío.",

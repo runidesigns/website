@@ -24,7 +24,6 @@ import {fields,slots} from "../../shared/runi-profile.mjs";
 {slots.map(([key,label])=><label class="choice"><input type="checkbox" data-public-link={key}/><span>{label}</span></label>)}
 <label class="choice"><input type="checkbox" id="public-save"/><span>Save Contact (public information only)</span></label></div>
 <p id="profile-error" class="tap-note" role="status"></p>
-<label>Preview view<select id="profile-view"><option value="full">NFC / QR profile</option><option value="public">Public Showcase</option></select></label>
-<div id="digital-profile-preview" data-no-translate></div>
+<a class="tap-btn outline profile-preview-jump" href="#profile-preview-panel">View digital profile preview ↑</a>
 </fieldset>
-<style>.profile-swatches{display:flex;gap:8px;margin-bottom:16px}.profile-swatches span{width:36px;height:36px;border:1px solid #acb7a5;border-radius:8px}#profile-counter{font-weight:750;color:#36533c}#profile-error{color:#96382b}#digital-profile-preview{margin:18px 0}</style>
+<style>.profile-swatches{display:flex;gap:8px;margin-bottom:16px}.profile-swatches span{width:36px;height:36px;border:1px solid #acb7a5;border-radius:8px}#profile-counter{font-weight:750;color:#36533c}#profile-error{color:#96382b}.profile-preview-jump{margin-top:12px}</style>
