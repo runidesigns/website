@@ -1,7 +1,7 @@
 ---
-import {fields,slots} from "../../shared/runi-profile.mjs";
+import {fields,slots,businessCategories} from "../../shared/runi-profile.mjs";
 const groups=[
-  {key:"contact",title:"Contact actions",description:"Call, text, email and WhatsApp.",items:slots.slice(0,4)},
+  {key:"contact",title:"Contact actions",description:"Email and WhatsApp.",items:slots.slice(2,4)},
   {key:"business",title:"Business links",description:"Website, services, bookings, payments and more.",items:slots.slice(4,14)},
   {key:"social",title:"Social media",description:"Connect your social profiles.",items:slots.slice(14)}
 ];
@@ -22,7 +22,7 @@ const placeholders={name:"Your full name",title:"Founder, designer, etc.",busine
   <section class="profile-section" aria-labelledby="profile-info-heading">
     <div class="profile-section-heading"><span class="section-number">02</span><div><h3 id="profile-info-heading">Profile information</h3><p>Introduce yourself or your business. Leave unused fields empty.</p></div></div>
     <div class="profile-field-grid">
-    {Object.entries(fields).map(([key,label])=><label class:list={["profile-field",["bio","business","address"].includes(key)&&"profile-field-wide"]}><span>{label}</span>{key==="bio"?<textarea data-profile-field={key} maxlength="500" rows="4" placeholder={placeholders[key]}/>:<input data-profile-field={key} maxlength={key==="address"?180:100} placeholder={placeholders[key]}/>}</label>)}
+    {Object.entries(fields).map(([key,label])=><label class:list={["profile-field",["bio","business","address","category"].includes(key)&&"profile-field-wide"]}><span>{label}</span>{key==="category"?<select data-profile-field="category"><option value="">Select a business category (optional)</option>{businessCategories.map(category=><option value={category}>{category}</option>)}</select>:key==="bio"?<textarea data-profile-field={key} maxlength="500" rows="4" placeholder={placeholders[key]}/>:<input data-profile-field={key} maxlength={key==="address"?180:100} placeholder={placeholders[key]}/>}</label>)}
     </div>
   </section>
 
@@ -35,11 +35,24 @@ const placeholders={name:"Your full name",title:"Founder, designer, etc.",busine
       <button type="button" id="profile-reuse" class="tap-btn outline profile-small-button">Use my engraving artwork</button>
       <p class="tap-note" id="profile-image-status" role="status">Optional. Original logo proportions are preserved.</p>
     </div>
+    <div id="profile-image-adjustments" class="profile-image-adjustments" hidden>
+      <div class="profile-adjust-heading"><strong>Fine-tune your image</strong><button type="button" id="profile-image-reset" class="tap-btn outline profile-small-button">Reset to automatic fit</button></div>
+      <p class="tap-note">Your image is centered automatically. Adjust the size and position if needed. Enlarging or moving it may crop the edges.</p>
+      <label class="profile-field"><span>Image size <output id="profile-scale-value">100%</output></span><input type="range" id="profile-scale" min="50" max="180" step="5" value="100"/></label>
+      <label class="profile-field"><span>Left / right <output id="profile-x-value">0</output></span><input type="range" id="profile-x" min="-35" max="35" step="1" value="0"/></label>
+      <label class="profile-field"><span>Up / down <output id="profile-y-value">0</output></span><input type="range" id="profile-y" min="-35" max="35" step="1" value="0"/></label>
+    </div>
     <div class="profile-color-row"><label class="profile-field"><span>Color scheme</span><select id="profile-palette"></select></label><div id="profile-swatches" class="profile-swatches" aria-hidden="true"></div></div>
   </section>
 
   <section class="profile-section" aria-labelledby="profile-links-heading">
-    <div class="profile-section-heading"><span class="section-number">04</span><div><h3 id="profile-links-heading">Profile links</h3><p>Choose up to 12 links. Basic information and Save Contact do not count.</p></div></div>
+    <div class="profile-section-heading"><span class="section-number">04</span><div><h3 id="profile-links-heading">Profile links</h3><p>Choose up to 12 individual links. Basic information and phone numbers saved within Save My Contact do not count.</p></div></div>
+    <div class="profile-contact-settings">
+      <label class="profile-choice profile-save-toggle"><input type="checkbox" id="profile-save-contact" checked/><span><strong>Include Save My Contact</strong><small>Allow visitors to download your contact details directly to their phone.</small></span></label>
+      <label class="profile-field"><span>Phone number (optional)</span><input type="tel" id="profile-phone" maxlength="26" placeholder="+1 555 555 5555" autocomplete="tel"/></label>
+      <p id="profile-phone-help" class="tap-note">Your phone number is included in Save My Contact, without separate Call or Text buttons.</p>
+      <div id="profile-phone-actions" hidden><p class="tap-note">Choose how visitors can use this phone number.</p><div class="profile-privacy-grid"><label class="profile-choice"><input type="checkbox" id="profile-call" checked/><span>Call</span></label><label class="profile-choice"><input type="checkbox" id="profile-text" checked/><span>Text</span></label></div></div>
+    </div>
     <div class="profile-limit"><div class="profile-limit-top"><strong id="profile-counter" aria-live="polite" data-no-translate>0 / 12</strong><span class="tap-note">Links used</span></div><div class="profile-meter" aria-hidden="true">{Array.from({length:12},()=><span></span>)}</div></div>
     <div class="profile-link-groups">
       {groups.map(group=><details class="profile-link-group" open={group.key==="contact"}><summary><span class="profile-group-copy"><strong>{group.title}</strong><small>{group.description}</small></span><span class="profile-group-count" data-group-count={group.key} data-no-translate>0</span><span class="profile-chevron" aria-hidden="true"></span></summary><div class="profile-field-grid profile-group-fields">
@@ -128,4 +141,11 @@ const placeholders={name:"Your full name",title:"Founder, designer, etc.",busine
 #profile-error:empty{display:none}
 .profile-preview-jump{margin-top:8px}
 @media(max-width:1000px) and (min-width:751px),(max-width:500px){.profile-field-grid,.profile-privacy-grid{grid-template-columns:1fr}.profile-color-row{grid-template-columns:1fr}.profile-swatches{padding-bottom:0}.profile-section{padding:13px}}
+.profile-contact-settings,.profile-image-adjustments{display:grid;gap:10px;padding:12px;border:1px solid #dce1d8;background:#f7f5ef;border-radius:12px;margin-bottom:14px}
+.profile-save-toggle{background:#fff}.profile-save-toggle span{display:grid;gap:3px}.profile-save-toggle small{font-size:12px;font-weight:400;color:#536157}
+.profile-contact-settings p,.profile-image-adjustments p{margin:0}
+.profile-adjust-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px}
+.profile-image-adjustments .profile-field span{display:flex;justify-content:space-between;gap:8px}
+.profile-image-adjustments input[type=range]{padding:0;border:0;background:transparent;accent-color:#4d6728;cursor:pointer}
+.profile-image-adjustments output{font-variant-numeric:tabular-nums}
 </style>
