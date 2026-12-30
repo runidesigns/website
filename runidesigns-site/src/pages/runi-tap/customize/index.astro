@@ -17,7 +17,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 <aside class="artwork-note"><strong>Designed for NFC-compatible devices</strong><p>NFC requires a compatible device. Device settings and scanning position may vary; not all devices support NFC.</p><button type="button" class="tap-guide-trigger" id="open-tap-guide" aria-haspopup="dialog" aria-controls="tap-guide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.2.8-1.5 1.1-1.5 2.5M12 16.5h.01"/></svg><span>How to tap</span></button></aside>
 </fieldset>
 <fieldset class="design-group"><legend>01 · Front design</legend><div class="choice-row"><label class="choice"><input type="radio" name="front-mode" value="name" checked /><span>Engrave a name</span></label><label class="choice"><input type="radio" name="front-mode" value="logo" /><span>Engrave a logo</span></label></div>
-<div id="front-text-controls"><label>Name or business<input id="front-name" maxlength="35" placeholder="Your name or brand" /></label><label>Font style<select id="front-font"><option value="arial">Arial Bold</option><option value="helvetica">Helvetica</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia Bold</option><option value="times">Times New Roman</option><option value="italic">Georgia Italic</option><option value="courier">Courier New</option></select></label><p class="tap-note">Choose a font to see it on your card.</p></div><div class="inline-artwork" id="front-upload" hidden><UploadPicker id="front-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="front-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="front-logo-status" class="tap-note" role="status"></p><button type="button" id="front-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p><label class="logo-size-label"><span>Front logo size</span><output id="front-logo-size-value" for="front-logo-size">75%</output><input type="range" id="front-logo-size" min="25" max="100" step="5" value="75" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Size is relative to the safe engraving area.</p></div></fieldset>
+<div id="front-text-controls"><label>Name or business<input id="front-name" maxlength="35" placeholder="Your name or brand" /></label><label>Font style<select id="front-font"><option value="arial">Arial Bold</option><option value="helvetica">Helvetica</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia Bold</option><option value="times">Times New Roman</option><option value="italic">Georgia Italic</option><option value="courier">Courier New</option></select></label><p class="tap-note">Choose a font to see it on your card.</p><label class="logo-size-label"><span>Front name size</span><output id="front-name-size-value" for="front-name-size">100%</output><input type="range" id="front-name-size" min="50" max="200" step="5" value="100" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Adjust the size of your engraved name. Longer names automatically fit within the safe engraving area.</p><p id="front-name-size-status" class="tap-note" role="status" aria-live="polite"></p></div><div class="inline-artwork" id="front-upload" hidden><UploadPicker id="front-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="front-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="front-logo-status" class="tap-note" role="status"></p><button type="button" id="front-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p><label class="logo-size-label"><span>Front logo size</span><output id="front-logo-size-value" for="front-logo-size">75%</output><input type="range" id="front-logo-size" min="25" max="100" step="5" value="75" /></label><div class="size-endpoints"><span>Smaller</span><span>Larger</span></div><p class="tap-note">Size is relative to the safe engraving area.</p></div></fieldset>
 <fieldset class="design-group"><legend>02 · Back design</legend><p class="tap-note">Choose a layout for the back of your card.</p><div class="back-layout-grid" role="group" aria-label="Back design layout">
 {[{key:"signature",title:"Signature",desc:"Centered and balanced"},{key:"executive",title:"Executive",desc:"Classic and professional"},{key:"modern",title:"Modern",desc:"Contemporary split layout"}].map(item=><label class="back-layout-option"><input type="radio" name="back-layout" value={item.key} checked={item.key==="signature"}/><span class="back-layout-thumb" aria-hidden="true"><svg viewBox="0 0 144 90" fill="none"><rect x="1" y="1" width="142" height="88" rx="7" fill="#e5bc8a" stroke="#bd8b58"/><g stroke="#93643c" opacity=".24"><path d="M5 17h134M5 32h134M5 48h134M5 63h134M5 78h134"/></g>{item.key==="signature"?<g stroke="#623617" stroke-linecap="round"><circle cx="72" cy="17" r="6" fill="#623617"/><path d="M48 31h48" stroke-width="4"/><path d="M59 39h26M65 47h14M48 56h48M51 63h42M55 70h34" stroke-width="1.7"/></g>:item.key==="executive"?<g stroke="#623617" stroke-linecap="round"><circle cx="119" cy="21" r="8" fill="#623617"/><path d="M12 23h65" stroke-width="4"/><path d="M12 32h33M12 43h20M12 52h72M12 60h60M12 68h47" stroke-width="1.7"/></g>:<g stroke="#623617" stroke-linecap="round"><circle cx="29" cy="42" r="15" fill="#623617"/><path d="M52 12v65M62 24h66" stroke-width="2.5"/><path d="M62 34h35M62 46h65M62 55h55M62 64h40" stroke-width="1.7"/></g>}<text x="72" y="82" fill="#623617" text-anchor="middle" font-size="6.5" font-weight="800" font-style="italic">runitap.</text></svg></span><span class="back-layout-copy"><strong>{item.title}</strong><small>{item.desc}</small></span></label>)}
 </div><label class="choice"><input type="checkbox" id="back-divider" checked/><span>Include a subtle divider</span></label><label class="choice" id="back-icons-control" hidden><input type="checkbox" id="back-icons"/><span>Include minimalist contact icons</span></label><label class="choice"><input type="checkbox" id="back-logo" /><span>Include my logo on the back</span></label><div class="inline-artwork" id="back-upload" hidden><UploadPicker id="back-logo-file" label="Upload your logo (required)" /><p class="tap-note">A transparent background is recommended.</p><p class="tap-note logo-file-name" id="back-file-name" hidden><span>Selected artwork:</span> <span data-no-translate></span></p><p id="back-logo-status" class="tap-note" role="status"></p><button type="button" id="back-remove-logo" class="tap-btn outline" hidden>Remove logo</button><p class="tap-note">A logo file is required for engraving. One upload covers both sides when both use the same logo.</p></div><p class="tap-note">Add only the details you want engraved. All fields are optional.</p>
@@ -56,7 +56,8 @@ const frontCard=byId<HTMLCanvasElement>("front-card"),backCard=byId<HTMLCanvasEl
 const studioForm=byId<HTMLFormElement>("studio-quote"),submit=byId<HTMLButtonElement>("studio-submit"),studioStatus=byId<HTMLElement>("studio-status");
 const reviewed=studioForm.querySelector<HTMLInputElement>('[name="reviewed"]')!;
 let logoBusy=false,submitting=false,submitted=false;
-let effectiveBackSize=0,backFits=true;
+let effectiveBackSize=0,backFits=true,effectiveFrontNameSize=38;
+const frontNameSize=byId<HTMLInputElement>("front-name-size"),frontNameSizeValue=byId<HTMLOutputElement>("front-name-size-value");
 const backLayoutInputs=Array.from(document.querySelectorAll<HTMLInputElement>('input[name="back-layout"]'));
 const backDivider=byId<HTMLInputElement>("back-divider"),backIcons=byId<HTMLInputElement>("back-icons");
 const backLayout=()=>backLayoutInputs.find(el=>el.checked)?.value||"signature";
@@ -124,10 +125,15 @@ function renderCards(){
   }else{
     const text=frontName.value.trim()||"YOUR BRAND";
     const [family,weight,slant]=fontStyles[frontFont.value]||fontStyles.arial;
-    let size=38;front.font=slant+" "+weight+" "+size+"px "+family;
-    let lines=wrapText(front,text,W*.84);
-    while(lines.length*size*1.16>H*.78&&size>12){size-=1;front.font=slant+" "+weight+" "+size+"px "+family;lines=wrapText(front,text,W*.84);}
-    lines.forEach((line,i)=>front.fillText(line,W/2,H/2+(i-(lines.length-1)/2)*size*1.16));
+    const requested=38*Number(frontNameSize.value)/100;
+    let size=requested;
+    const measure=()=>{front.font=slant+" "+weight+" "+size+"px "+family;return wrapText(front,text,W*.80);};
+    let lines=measure();
+    const fits=()=>lines.length*size*1.22<=H*.76&&lines.every(line=>front.measureText(line).width<=W*.80);
+    while(!fits()&&size>12){size=Math.max(12,size-.5);lines=measure();}
+    effectiveFrontNameSize=Math.round(size*100)/100;
+    byId<HTMLElement>("front-name-size-status").textContent=size<requested-.01?(es?"El tamaño se ha ajustado automáticamente al área segura.":"Size automatically adjusted to fit the safe engraving area."):"";
+    lines.forEach((line,i)=>front.fillText(line,W/2,H/2+(i-(lines.length-1)/2)*size*1.22));
   }
   const plan=planBack({layout:backLayout(),values:Object.fromEntries(backInputs.map((input,i)=>[backFields[i],input.value.trim()])),logo:backLogo.checked,divider:backDivider.checked,icons:backIcons.checked,scale:Number(backInfoSize.value)},(text,font)=>{back.font=font;return back.measureText(text).width;});
   effectiveBackSize=plan.contactSize;backFits=plan.ok;
@@ -165,13 +171,14 @@ function updateCard(){
   byId<HTMLElement>("back-icons-control").hidden=backLayout()==="signature";
   backIcons.disabled=backLayout()==="signature";
   sizeValue.textContent=frontLogoSize.value+"%";
+  frontNameSizeValue.textContent=frontNameSize.value+"%";
   backInfoValue.textContent=backInfoSize.value+"%";
   logoControls.hidden=mode!=="logo"&&!backLogo.checked;
   renderCards();
   invalidateReview();
 }
 [...frontModes,...backLayoutInputs].forEach(el=>el.addEventListener("change",updateCard));
-[frontName,frontFont,frontLogoSize,backInfoSize,backLogo,backDivider,backIcons,...backInputs].forEach(el=>el.addEventListener("input",updateCard));
+[frontName,frontFont,frontNameSize,frontLogoSize,backInfoSize,backLogo,backDivider,backIcons,...backInputs].forEach(el=>el.addEventListener("input",updateCard));
 function showLogoStatus(message:string){
   uploadControls.forEach(control=>{
     control.status.textContent=message;
@@ -235,6 +242,7 @@ function configuration(){
   lines.push("Back layout: "+backLayout(),"Divider: "+(backDivider.checked?"Yes":"No"),"Contact icons: "+(backLayout()!=="signature"&&backIcons.checked?"Yes":"No"),"Back information size: "+backInfoSize.value+"%");
   if(effectiveBackSize)lines.push("Rendered back text size: "+effectiveBackSize+" px on a 480 × 300 design canvas (contact text; name and title use separate sizes)");
   if(frontMode()==="logo")lines.push("Front logo size: "+frontLogoSize.value+"% of safe area");
+  else lines.push("Front name size: "+frontNameSize.value+"%","Rendered front name size: "+effectiveFrontNameSize+" px on a 480 × 300 design canvas");
   if(frontMode()==="logo"||backLogo.checked)lines.push(originalLogo?"Artwork: "+originalLogo.name:"Artwork to be supplied");
   return lines.join("\n");
 }
@@ -325,7 +333,7 @@ studioForm.addEventListener("submit",async event=>{
     data.set("studio_card","1");
     data.set("front_mode",frontMode());
     data.set("design_reviewed",reviewed.checked?"1":"0");
-    if(frontMode()==="name")data.set("front_name",frontName.value.trim());
+    if(frontMode()==="name"){data.set("front_name",frontName.value.trim());data.set("front_name_size",frontNameSize.value);data.set("front_name_rendered_size",String(effectiveFrontNameSize));data.set("front_font",frontFont.value);}
     data.set("back_logo",backLogo.checked?"1":"0");
     data.set("back_layout",backLayout());
     data.set("back_divider",backDivider.checked?"1":"0");

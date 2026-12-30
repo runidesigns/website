@@ -1,4 +1,8 @@
 const es = {
+  "Front name size":"Tamaño del nombre frontal",
+  "Adjust the size of your engraved name. Longer names automatically fit within the safe engraving area.":"Ajusta el tamaño del nombre grabado. Los nombres largos se adaptan automáticamente al área segura de grabado.",
+  "Size automatically adjusted to fit the safe engraving area.":"El tamaño se ha ajustado automáticamente al área segura.",
+  "Choose valid front name size and font settings.":"Elige un tamaño y una fuente válidos para el nombre frontal.",
   "Choose a layout for the back of your card.": "Elige un diseño para el reverso de tu tarjeta.",
   "Back design layout": "Diseño del reverso",
   "Signature": "Distintivo",

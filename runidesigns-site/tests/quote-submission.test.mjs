@@ -17,7 +17,7 @@ function png(width=1200,height=750){
 const card=png(),logo=png(40,40),host="preview.example.com";
 function form(tier="blank",overrides={}){
  const f=new FormData();
- const values={name:"Synthetic Test",email:"test@example.com",phone:"+1 614 555 0100",product:"Runi Tap Digital Card",quantity:"1",message:"TEST: simulated engraving quote",studio_card:"1",front_mode:"name",front_name:"Example Studio",back_logo:"0",back_layout:"signature",back_divider:"1",back_icons:"0",back_scale:"100",design_reviewed:"1",card_tier:tier,"cf-turnstile-response":"mock-token",...(tier==="direct"?{direct_url:"https://example.com/contact",destination_confirmed:"1"}:{}),...overrides};
+ const values={name:"Synthetic Test",email:"test@example.com",phone:"+1 614 555 0100",product:"Runi Tap Digital Card",quantity:"1",message:"TEST: simulated engraving quote",studio_card:"1",front_mode:"name",front_name:"Example Studio",front_name_size:"100",front_name_rendered_size:"38",front_font:"arial",back_logo:"0",back_layout:"signature",back_divider:"1",back_icons:"0",back_scale:"100",design_reviewed:"1",card_tier:tier,"cf-turnstile-response":"mock-token",...(tier==="direct"?{direct_url:"https://example.com/contact",destination_confirmed:"1"}:{}),...overrides};
  for(const [key,value] of Object.entries(values))if(value!==null)f.set(key,String(value));
  f.set("preview_front",new Blob([card],{type:"image/png"}),"front.png");
  f.set("preview_back",new Blob([card],{type:"image/png"}),"back.png");
@@ -48,7 +48,7 @@ test("Blank quote stores exact front/back PNGs, correct pricing and sends notifi
  const h=harness(t);const r=await h.send(form("blank",{quantity:"2"}));
  assert.equal(r.status,201);assert.equal(r.body.ok,true);assert.equal(r.body.notificationSent,true);
  const rec=h.record();assert.equal(rec.quoteId,r.body.quoteId);assert.equal(rec.tapOrder.tier,"blank");assert.equal(rec.tapOrder.pricingCents.total,7998);assert.equal(rec.tapOrder.destination,null);assert.equal(rec.artwork,null);
- assert.equal(rec.engraving.frontName,"Example Studio");assert.equal(rec.engraving.reviewed,true);assert.equal(rec.engraving.backLayout,"signature");assert.equal(rec.engraving.backDivider,true);
+ assert.equal(rec.engraving.frontName,"Example Studio");assert.equal(rec.engraving.frontNameSize,100);assert.equal(rec.engraving.frontNameRenderedSize,38);assert.equal(rec.engraving.frontFont,"arial");assert.equal(rec.engraving.reviewed,true);assert.equal(rec.engraving.backLayout,"signature");assert.equal(rec.engraving.backDivider,true);
  for(const side of ["front","back"]){assert.deepEqual(h.saved.get(rec.previews[side].key),card);assert.equal(rec.previews[side].width,1200);}
  assert.deepEqual(h.notifications,[rec]);assert.equal(h.verification.length,1);
 });
@@ -67,6 +67,9 @@ test("invalid engraving selections, missing approval/name/logo and invalid price
  [{front_mode:"logo"},/upload your logo/i],
  [{back_logo:"1"},/upload your logo/i],
  [{front_name:""},/name to engrave/i],
+ [{front_name_size:"250"},/front name size/i],
+ [{front_name_size:"55",front_name_rendered_size:"76"},/front name size/i],
+ [{front_font:"unknown"},/front name size/i],
  [{back_layout:"unknown"},/back design/i],
  [{back_scale:"500"},/back design/i],
  [{design_reviewed:null},/review/i],
@@ -104,3 +107,5 @@ test("notification failure does not discard an already stored quote or claim ema
 test("storage failure cannot report a successful quote or send a notification",async t=>{
  const h=harness(t,{failStorage:true});const r=await h.send(form());assert.equal(r.status,500);assert.equal(r.body.ok,false);assert.equal(h.notifications.length,0);assert.equal(h.quoteKeys().length,0);
 });
+
+test("custom name size and effective rendered size survive quote storage",async t=>{const h=harness(t);const r=await h.send(form("blank",{front_name_size:"175",front_name_rendered_size:"60",front_font:"georgia"}));assert.equal(r.status,201);const e=h.record().engraving;assert.equal(e.frontNameSize,175);assert.equal(e.frontNameRenderedSize,60);assert.equal(e.frontFont,"georgia");});
