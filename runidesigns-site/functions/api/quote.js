@@ -317,6 +317,7 @@ export async function onRequest(context) {
       );
     }
 
+    if(!env.QUOTE_UPLOADS?.put)return jsonResponse({ok:false,error:"Quote storage is temporarily unavailable."},503);
     const quoteId = crypto.randomUUID();
     const createdAt = new Date().toISOString();
     const dateFolder = createdAt.slice(0, 10);
@@ -327,7 +328,12 @@ export async function onRequest(context) {
     if(isStudioCard){
       const frontMode=getText(formData,"front_mode"),backLogo=getText(formData,"back_logo");
       if(!["name","logo"].includes(frontMode)||!["0","1"].includes(backLogo))return jsonResponse({ok:false,error:"Choose the front and back engraving options."},400);
-      engraving={frontMode,backLogo:backLogo==="1"};
+      if(product!=="Runi Tap Digital Card")return jsonResponse({ok:false,error:"Invalid card product."},400);
+      if(getText(formData,"design_reviewed")!=="1")return jsonResponse({ok:false,error:"Please review and confirm your card design."},400);
+      if(!phone)return jsonResponse({ok:false,error:"Please enter your phone number."},400);
+      const frontName=frontMode==="name"?getText(formData,"front_name"):null;
+      if(frontMode==="name"&&(!frontName||frontName.length>35))return jsonResponse({ok:false,error:"Enter the name to engrave on the front (up to 35 characters)."},400);
+      engraving={frontMode,frontName,backLogo:backLogo==="1",reviewed:true};
       if(frontMode==="logo"||engraving.backLogo){
         const original=formData.get("artwork");
         if(!(original instanceof File)||!original.size)return jsonResponse({ok:false,error:"Please upload your logo before submitting your request."},400);

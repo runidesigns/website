@@ -1,4 +1,8 @@
 const es = {
+  "Please review and confirm your card design.":"Revisa y confirma el diseño de tu tarjeta.",
+  "Enter the name to engrave on the front (up to 35 characters).":"Escribe el nombre que se grabará en el frente (hasta 35 caracteres).",
+  "Please enter your phone number.":"Introduce tu número de teléfono.",
+  "Quote storage is temporarily unavailable.":"El almacenamiento de cotizaciones no está disponible temporalmente.",
   "View showcase ↗":"Ver vitrina ↗",
   "Our own founder’s digital business card.":"La tarjeta digital de nuestro fundador.",
   "more":"más",

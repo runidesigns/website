@@ -316,6 +316,8 @@ studioForm.addEventListener("submit",async event=>{
   if(isCard){
     data.set("studio_card","1");
     data.set("front_mode",frontMode());
+    data.set("design_reviewed",reviewed.checked?"1":"0");
+    if(frontMode()==="name")data.set("front_name",frontName.value.trim());
     data.set("back_logo",backLogo.checked?"1":"0");
     data.set("card_tier",tier());
     if(tier()==="direct"){data.set("direct_url",directUrl(directInput.value.trim())!);data.set("destination_confirmed","1");}
