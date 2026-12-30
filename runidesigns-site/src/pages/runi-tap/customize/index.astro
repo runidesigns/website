@@ -3,7 +3,7 @@ import TapLayout from "../../../layouts/TapLayout.astro";
 ---
 <TapLayout title="Customization studio" description="Preview your own Runi Tap smart card or display.">
 <div class="tap-wrap"><p class="tap-eyebrow">Customization studio</p><h1>Make it yours.</h1><p class="tap-lede">Try a design, then use your existing quote request to discuss final materials and artwork.</p>
-<div class="customizer tap-section"><div class="tap-preview studio-preview"><div id="preview-product" class="preview-product" data-style="card" data-finish="wood" data-side="front" data-front="name" data-back-logo="false" data-logo="false"><div class="preview-face"><span class="display-brand">RUNI TAP</span><div id="preview-symbol" aria-hidden="true">▦</div><strong id="preview-name" data-no-translate>YOUR BRAND</strong><small id="preview-purpose">Connect with us!</small><div class="card-front-art"><strong id="front-name-preview" data-no-translate>YOUR BRAND</strong><div class="front-logo-area"><img id="front-logo-preview" alt="Your uploaded logo" hidden /><span class="logo-placeholder">Your logo</span></div></div><div class="card-back-art"><div class="back-logo-area"><img id="back-logo-preview" alt="Your uploaded logo" hidden /><span class="logo-placeholder">Your logo</span></div><div class="back-information" data-no-translate><strong id="back-name-preview"></strong><span id="back-title-preview"></span><span id="back-phone-preview"></span><span id="back-email-preview"></span><span id="back-website-preview"></span><span id="back-social-preview"></span><span id="back-extra-preview"></span></div><span id="empty-contact">Your business information</span></div><div class="engraved-brand" aria-label="Runi Tap" role="img"></div></div><div class="preview-post"></div><div class="preview-base"></div></div><div class="card-side-controls" id="card-side-controls" role="group" aria-label="Card side"><button type="button" data-card-side="front" aria-pressed="true">Front</button><button type="button" data-card-side="back" aria-pressed="false">Back</button></div></div>
+<div class="customizer tap-section"><div class="tap-preview studio-preview"><div id="preview-product" class="preview-product" data-style="card" data-finish="wood" data-side="front" data-front="name" data-back-logo="false" data-logo="false"><div class="preview-face"><span class="display-brand">RUNI TAP</span><div id="preview-symbol" aria-hidden="true">▦</div><strong id="preview-name" data-no-translate>YOUR BRAND</strong><small id="preview-purpose">Connect with us!</small><div class="card-front-art"><strong id="front-name-preview" data-no-translate>YOUR BRAND</strong><div class="front-logo-area"><img id="front-logo-preview" alt="Your uploaded logo" hidden /><span class="logo-placeholder">Your logo</span></div></div><div class="card-back-art"><div class="back-logo-area"><img id="back-logo-preview" alt="Your uploaded logo" hidden /><span class="logo-placeholder">Your logo</span></div><div class="back-details"><div class="back-information" data-no-translate><strong id="back-name-preview"></strong><span id="back-title-preview"></span><span id="back-phone-preview"></span><span id="back-email-preview"></span><span id="back-website-preview"></span><span id="back-social-preview"></span><span id="back-extra-preview"></span></div><span id="empty-contact">Your business information</span></div></div><div class="engraved-brand" aria-label="Runi Tap" role="img"></div></div><div class="preview-post"></div><div class="preview-base"></div></div><div class="card-side-controls" id="card-side-controls" role="group" aria-label="Card side"><button type="button" data-card-side="front" aria-pressed="true">Front</button><button type="button" data-card-side="back" aria-pressed="false">Back</button></div></div>
 <div class="tap-panel studio-controls"><h2>Your design</h2><label>Product<select id="style"><option value="card">Smart card</option><option value="mini">Tap Mini display</option><option value="elevate">Tap Elevate display</option></select></label><label>Face color<select id="finish"><option value="wood" selected>Natural wood (engraved)</option><option value="black" hidden disabled>Forest black</option><option value="white" hidden disabled>Warm ivory</option><option value="green" hidden disabled>Green</option><option value="blue" hidden disabled>Navy</option></select></label><label id="base-control" hidden>Base color<select id="base" disabled><option value="white">Warm ivory</option><option value="black">Forest black</option><option value="green">Green</option></select></label><div id="display-controls" hidden><label>Name or business<input id="name" maxlength="35" value="YOUR BRAND" /></label><label>Purpose<select id="purpose"><option value="Connect with us!">Connect with us!</option><option value="Leave us a review">Leave us a review</option><option value="Follow us">Follow us</option><option value="View our menu">View our menu</option><option value="Book with us">Book with us</option><option value="Scan to pay">Scan to pay</option></select></label></div>
 <div id="card-controls">
 <fieldset class="design-group"><legend>01 · Front design</legend><div class="choice-row"><label class="choice"><input type="radio" name="front-mode" value="name" checked /><span>Engrave a name</span></label><label class="choice"><input type="radio" name="front-mode" value="logo" /><span>Engrave a logo</span></label></div>
@@ -21,6 +21,7 @@ const sideButtons=Array.from(sideControls.querySelectorAll<HTMLButtonElement>("[
 function setSide(side: string){
   preview.dataset.side=side==="back"?"back":"front";
   sideButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.cardSide===preview.dataset.side)));
+  requestAnimationFrame(fitBackDetails);
 }
 sideButtons.forEach(button=>button.addEventListener("click",()=>setSide(button.dataset.cardSide||"front")));
 
@@ -36,6 +37,20 @@ const logoPreviews=[byId<HTMLImageElement>("front-logo-preview"),byId<HTMLImageE
 let originalLogo:File|null=null;
 let logoVersion=0;
 function frontMode(){return frontModes.find(el=>el.checked)?.value||"name";}
+function fitBackDetails(){
+  if(preview.dataset.style!=="card"||preview.dataset.side!=="back")return;
+  const details=preview.querySelector<HTMLElement>(".back-details");
+  const information=preview.querySelector<HTMLElement>(".back-information");
+  if(!details||!information||!details.clientHeight)return;
+  information.style.removeProperty("font-size");
+  let size=parseFloat(getComputedStyle(information).fontSize);
+  while(information.scrollHeight>details.clientHeight+1&&size>5){
+    size-=.25;
+    information.style.fontSize=size+"px";
+  }
+}
+const cardSizeObserver=new ResizeObserver(()=>requestAnimationFrame(fitBackDetails));
+cardSizeObserver.observe(preview);
 function updateCard(){
   const mode=frontMode();
   preview.dataset.front=mode;
@@ -48,7 +63,10 @@ function updateCard(){
   frontNamePreview.style.fontWeight=weight;
   frontNamePreview.style.fontStyle=slant;
   backInputs.forEach((input,i)=>{const out=byId<HTMLElement>("back-"+backFields[i]+"-preview");out.textContent=input.value.trim();out.hidden=!input.value.trim();});
-  byId<HTMLElement>("empty-contact").hidden=backInputs.some(input=>input.value.trim());
+  const hasContact=backInputs.some(input=>input.value.trim());
+  byId<HTMLElement>("empty-contact").hidden=hasContact;
+  preview.querySelector<HTMLElement>(".back-information")!.hidden=!hasContact;
+  requestAnimationFrame(fitBackDetails);
 }
 frontModes.forEach(el=>el.addEventListener("change",()=>{updateCard();setSide("front");}));
 [frontName,frontFont].forEach(el=>el.addEventListener("input",()=>{updateCard();setSide("front");}));
@@ -186,15 +204,14 @@ quote.addEventListener("click",()=>{
 .front-logo-area img,.back-logo-area img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;}
 .logo-placeholder{font-size:clamp(12px,4cqw,18px);font-style:italic;opacity:.7;}
 .preview-product[data-logo="true"] .logo-placeholder{display:none;}
-.preview-product[data-style="card"][data-side="back"] .card-back-art{position:absolute;inset:9% 7% 20%;display:grid;grid-template-columns:1fr;align-items:center;gap:10px;text-align:left;}
-.back-logo-area{display:none;min-width:0;min-height:0;height:100%;align-items:center;justify-content:center;padding-right:8px;border-right:1px solid #62361780;}
-.preview-product[data-back-logo="true"] .card-back-art{grid-template-columns:minmax(0, .75fr) minmax(0,1.25fr);}
+.preview-product[data-style="card"][data-side="back"] .card-back-art{position:absolute;inset:8% 8% 18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;text-align:center;}
+.back-logo-area{display:none;min-width:0;min-height:0;width:68%;flex:0 0 29%;align-items:center;justify-content:center;padding:0;border:0;}
 .preview-product[data-back-logo="true"] .back-logo-area{display:flex;}
-.back-information{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;font-size:clamp(7px,2.8cqw,13px);line-height:1.25;gap:2px;overflow-wrap:anywhere;}
-.back-information strong{font-size:clamp(9px,3.6cqw,17px);line-height:1.1;}
-#empty-contact{font-size:clamp(9px,3.4cqw,15px);opacity:.65;grid-column:-2/-1;grid-row:1;}
-.preview-product[data-back-logo="false"] .back-information{align-items:center;text-align:center;}
-.preview-product[data-back-logo="false"] #empty-contact{text-align:center;}
+.back-logo-area img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;}
+.back-details{display:grid;place-items:center;flex:1 1 0;width:100%;min-height:0;min-width:0;}
+.back-information{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;font-size:clamp(6px,2.85cqw,13px);line-height:1.18;gap:.13em;overflow-wrap:anywhere;text-align:center;}
+.back-information strong{font-size:1.24em;line-height:1.12;}
+#empty-contact{font-size:clamp(9px,3.4cqw,15px);opacity:.65;text-align:center;}
 .preview-product[data-style="card"][data-side="back"] .engraved-brand{width:15%;height:5.5%;bottom:6%;}
 .studio-preview{position:sticky;top:105px;min-height:420px;padding:20px;}
 @media(max-width:750px){.studio-preview{position:static;min-height:300px;}.info-fields{grid-template-columns:1fr;}}
