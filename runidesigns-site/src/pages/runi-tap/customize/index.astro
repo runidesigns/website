@@ -40,6 +40,7 @@ const frontCard=byId<HTMLCanvasElement>("front-card"),backCard=byId<HTMLCanvasEl
 const studioForm=byId<HTMLFormElement>("studio-quote"),submit=byId<HTMLButtonElement>("studio-submit"),studioStatus=byId<HTMLElement>("studio-status");
 const reviewed=studioForm.querySelector<HTMLInputElement>('[name="reviewed"]')!;
 let logoBusy=false,submitting=false,submitted=false;
+let effectiveBackSize=0;
 const fontStyles:Record<string,[string,string,string]>={arial:["Arial, sans-serif","700","normal"],helvetica:["Helvetica, Arial, sans-serif","500","normal"],trebuchet:["Trebuchet MS, Arial, sans-serif","700","normal"],georgia:["Georgia, serif","700","normal"],times:["Times New Roman, serif","400","normal"],italic:["Georgia, serif","400","italic"],courier:["Courier New, monospace","700","normal"]};
 const backFields=["name","title","phone","email","website","social","extra"];
 const backInputs=backFields.map(key=>byId<HTMLInputElement>("back-"+key));
@@ -86,7 +87,7 @@ function placeholder(ctx:CanvasRenderingContext2D,label:string,x:number,y:number
   ctx.save();ctx.globalAlpha=.64;ctx.font="italic 18px Arial, sans-serif";ctx.fillText(label,x,y);ctx.restore();
 }
 function renderCards(){
-  if(style.value!=="card")return;
+  if(style.value!=="card"||submitting||submitted)return;
   const front=woodBackground(frontCard),back=woodBackground(backCard);
   const es=document.documentElement.lang==="es";
   if(frontMode()==="logo"){
@@ -108,8 +109,8 @@ function renderCards(){
     top+=H*.22+10;
   }
   const values=backInputs.map((input,i)=>({text:input.value.trim(),bold:i===0})).filter(item=>item.text);
-  if(!values.length)placeholder(back,es?"Información de tu empresa":"Your business information",W/2,(top+bottom)/2);
-  else{
+  effectiveBackSize=0;
+  if(values.length){
     let size=15*Number(backInfoSize.value)/100;
     let lines:{text:string;font:string;height:number}[]=[];
     function layout(){
@@ -123,6 +124,7 @@ function renderCards(){
     }
     layout();
     while(lines.reduce((sum,line)=>sum+line.height,0)>bottom-top&&size>5){size-=.25;layout();}
+    effectiveBackSize=size;
     const total=lines.reduce((sum,line)=>sum+line.height,0);let y=top+(bottom-top-total)/2;
     lines.forEach(line=>{back.font=line.font;back.fillText(line.text,W/2,y+line.height/2);y+=line.height;});
   }
@@ -134,7 +136,7 @@ markImage.onload=()=>{
   const canvas=document.createElement("canvas");canvas.width=420;canvas.height=130;
   const ctx=canvas.getContext("2d")!;
   ctx.drawImage(markImage,0,0,canvas.width,canvas.height);
-  ctx.globalCompositeOperation="source-in";ctx.fillStyle=ink;ctx.fillRect(0,0,canvas.width,canvas.height);markCanvas=canvas;renderCards();
+  ctx.globalCompositeOperation="source-in";ctx.fillStyle=ink;ctx.fillRect(0,0,canvas.width,canvas.height);markCanvas=canvas;renderCards();invalidateReview();
 };
 markImage.src="/images/runitap-engraving.svg";
 document.addEventListener("runi:language",renderCards);
@@ -178,7 +180,7 @@ uploadControls.forEach(control=>{
   const file=control.file.files?.[0];
   if(!file)return;
   const version=++logoVersion;
-  if(!file.size||file.size>10*1024*1024||!(/\.(png|jpe?g|svg)$/i.test(file.name))){control.file.value="";showLogoStatus("Choose a PNG, JPG or SVG file up to 10 MB.");return;}
+  if(!file.size||file.size>10*1024*1024||!(/\.(png|jpe?g|svg)$/i.test(file.name))){control.file.value="";logoBusy=false;showLogoStatus("Choose a PNG, JPG or SVG file up to 10 MB.");return;}
   logoBusy=true;invalidateReview();
   showLogoStatus("Preparing your logo preview…");
   const url=URL.createObjectURL(file);
@@ -214,6 +216,7 @@ function configuration(){
   if(style.value!=="card")return [style.selectedOptions[0].text,finish.selectedOptions[0].text,base.selectedOptions[0].text,name.value,purpose.value].join(" | ");
   const lines=["Runi Tap wooden NFC smart card","Finish: Natural wood (engraved)","Front: "+(frontMode()==="logo"?"Logo":(frontName.value.trim()||"Name to be confirmed")+" / "+frontFont.selectedOptions[0].text),"Back logo: "+(backLogo.checked?"Yes":"No"),...backInputs.map((input,i)=>input.value.trim()?backFields[i]+": "+input.value.trim():"").filter(Boolean),"Runi Tap mark: bottom of back"];
   lines.push("Back information size: "+backInfoSize.value+"%");
+  if(effectiveBackSize)lines.push("Rendered back text size: "+effectiveBackSize+" px on a 480 × 300 design canvas (name 1.24×)");
   if(frontMode()==="logo")lines.push("Front logo size: "+frontLogoSize.value+"% of safe area");
   if(frontMode()==="logo"||backLogo.checked)lines.push(originalLogo?"Artwork: "+originalLogo.name:"Artwork to be supplied");
   return lines.join("\n");
