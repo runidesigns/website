@@ -1,4 +1,5 @@
 const es = {
+  "Phone number in saved contact": "Número de teléfono en el contacto guardado",
   "Select a business category (optional)": "Selecciona una categoría de negocio (opcional)",
   "Arts, design & creative services": "Arte, diseño y servicios creativos",
   "Automotive & transportation": "Automotriz y transporte",

@@ -71,7 +71,7 @@ const placeholders={name:"Your full name",title:"Founder, designer, etc.",busine
       {Object.entries(fields).map(([key,label])=><label class="profile-choice"><input type="checkbox" data-public-field={key}/><span>{label}</span></label>)}
       <label class="profile-choice"><input type="checkbox" id="public-image"/><span>Profile image</span></label>
       </div><p class="profile-subheading">Profile links</p><div class="profile-privacy-grid">
-      {slots.map(([key,label])=><label class="profile-choice"><input type="checkbox" data-public-link={key}/><span>{label}</span></label>)}
+      {slots.map(([key,label])=><label class="profile-choice" data-public-link-row={key}><input type="checkbox" data-public-link={key}/><span data-public-link-label={key}>{label}</span></label>)}
       <label class="profile-choice profile-field-wide"><input type="checkbox" id="public-save"/><span>Save Contact (public information only)</span></label></div>
     </div>
   </section>

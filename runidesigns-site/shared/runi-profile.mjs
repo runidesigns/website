@@ -41,7 +41,7 @@ export function normalizeProfile(raw){
   }
   if(profileLinkCount(p.links,p.saveContact)>policy.links)throw Error("Choose at most 12 profile links.");
   p.showcase={enabled:raw.showcase?.enabled===true,fields:[],links:[],image:false,save:false};
-  if(p.showcase.enabled){p.showcase.fields=Object.keys(fields).filter(k=>Array.isArray(raw.showcase.fields)&&raw.showcase.fields.includes(k));p.showcase.links=Object.keys(p.links).filter(k=>Array.isArray(raw.showcase.links)&&raw.showcase.links.includes(k));p.showcase.image=raw.showcase.image===true;p.showcase.save=p.saveContact&&raw.showcase.save===true;if(profileLinkCount(Object.fromEntries(p.showcase.links.map(k=>[k,p.links[k]])),p.showcase.save)>policy.links)throw Error("Choose at most 12 public Showcase links.");if(!(p.name&&p.showcase.fields.includes("name"))&&!(p.business&&p.showcase.fields.includes("business")))throw Error("Select a public display name for your showcase.");}
+  if(p.showcase.enabled){p.showcase.fields=Object.keys(fields).filter(k=>Array.isArray(raw.showcase.fields)&&raw.showcase.fields.includes(k));p.showcase.links=Object.keys(p.links).filter(k=>Array.isArray(raw.showcase.links)&&raw.showcase.links.includes(k));p.showcase.image=raw.showcase.image===true;p.showcase.save=p.saveContact&&raw.showcase.save===true;if(p.saveContact&&!p.showcase.save)p.showcase.links=p.showcase.links.filter(k=>!["call","text"].includes(k));if(profileLinkCount(Object.fromEntries(p.showcase.links.map(k=>[k,p.links[k]])),p.showcase.save)>policy.links)throw Error("Choose at most 12 public Showcase links.");if(!(p.name&&p.showcase.fields.includes("name"))&&!(p.business&&p.showcase.fields.includes("business")))throw Error("Select a public display name for your showcase.");}
   return p;
 }
 export function projection(p,publicView=false){
@@ -49,7 +49,7 @@ export function projection(p,publicView=false){
   if(!p.showcase?.enabled)return null;
   const result={palette:p.palette,imageMode:p.imageMode,imagePlacement:p.showcase.image?imagePlacement(p.imagePlacement):undefined,showImage:p.showcase.image,save:p.saveContact!==false&&p.showcase.save===true,links:{}};
   for(const k of p.showcase.fields)if(Object.hasOwn(fields,k))result[k]=p[k];
-  for(const k of p.showcase.links)if(p.links[k])result.links[k]=p.links[k];
+  for(const k of p.showcase.links)if(p.links[k]&&!(p.saveContact!==false&&!result.save&&["call","text"].includes(k)))result.links[k]=p.links[k];
   return result;
 }
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
