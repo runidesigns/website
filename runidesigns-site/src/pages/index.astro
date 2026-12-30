@@ -2097,6 +2097,13 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 </script>
   <script>
   const requestedProduct = new URLSearchParams(window.location.search).get("product");
+  if (requestedProduct === "Runi Tap Digital Card" || requestedProduct === "Runi Tap Smart Display") {
+    try {
+      const design = sessionStorage.getItem("runi-quote-design");
+      const message = document.querySelector<HTMLTextAreaElement>('#quote-form textarea[name="message"]');
+      if (design && message && !message.value) { message.value = design; sessionStorage.removeItem("runi-quote-design"); }
+    } catch {}
+  }
   const productField = document.querySelector<HTMLSelectElement>('select[name="product"]');
   if (requestedProduct && productField && Array.from(productField.options).some(option => option.value === requestedProduct)) {
     productField.value = requestedProduct;
