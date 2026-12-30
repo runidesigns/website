@@ -1,0 +1,94 @@
+import {identity,reply,sameOrigin,verifyHuman} from "./runi-auth.mjs";
+import {policy} from "./runi-tap.mjs";
+import {normalizeProfile,projection,fields,slots} from "./runi-profile.mjs";
+import {profileVisible} from "./runi-membership.mjs";
+const clean=(v,n=2000)=>typeof v==="string"?v.trim().slice(0,n):"";
+const now=()=>new Date().toISOString();
+const rowList=async(query)=>(await query.all()).results||[];
+const selectProfile="SELECT p.*,a.owner_email FROM tap_profiles p JOIN tap_addresses a USING(slug)";
+const safeProfile=p=>({slug:p.slug,status:p.membership_status,visible:profileVisible(p),visibilityOverride:p.visibility_override,graceVisible:!!p.grace_visible,paidUntil:p.paid_until,graceUntil:p.grace_until,cycle:p.cycle,showcaseApproved:!!p.showcase_approved,content:p.content_json?JSON.parse(p.content_json):null,updatePeriodStart:p.update_period_start,updatePeriodEnd:p.update_period_end,cancelAtPeriodEnd:!!p.cancel_at_period_end});
+const isActive=p=>["active","canceling"].includes(p.membership_status)&&Date.parse(p.paid_until)>Date.now();
+async function audit(db,slug,actor,action,details){await db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor,action,JSON.stringify(details),now()).run();}
+const rawProfile=p=>({...p,links:Object.fromEntries(Object.entries(p.links||{}).map(([k,v])=>[k,v.value])),customLabel:p.links?.custom?.label});
+export async function portal(context,role){
+ const {request,env}=context,admin=role==="admin",actor=await identity(request,env,role);
+ if(actor.error)return reply({ok:false,error:actor.error},actor.status);
+ if(!env.RUNI_DB)return reply({ok:false,error:"The portal database has not been configured."},503);
+ const db=env.RUNI_DB,url=new URL(request.url),slug=url.searchParams.get("slug"),action=url.searchParams.get("action");
+ const profileFor=async s=>admin?db.prepare(selectProfile+" WHERE p.slug=?").bind(s).first():db.prepare(selectProfile+" WHERE p.slug=? AND a.owner_email=?").bind(s,actor.email).first();
+ const count=async p=>p.update_period_start&&p.update_period_end?(await db.prepare("SELECT COUNT(*) AS n FROM tap_requests WHERE slug=? AND kind='update' AND status='completed' AND charge_cents=0 AND completed_at>=? AND completed_at<?").bind(p.slug,p.update_period_start,p.update_period_end).first()).n:0;
+ try{
+ if(request.method==="GET"){
+  if(action==="design"||action==="proof"){
+    const id=url.searchParams.get("id"),side=url.searchParams.get("side");if(!["front","back"].includes(side))return reply({ok:false,error:"Invalid side."},400);
+    let key;
+    if(action==="design"){const d=await db.prepare("SELECT d.*,a.owner_email FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE d.id=?").bind(id).first();if(!d||!admin&&d.owner_email!==actor.email)return reply({ok:false,error:"Not found."},404);key=side==="front"?d.front_key:d.back_key;}
+    else{const o=await db.prepare("SELECT * FROM tap_orders WHERE id=?").bind(id).first();if(!o||!admin&&o.owner_email!==actor.email)return reply({ok:false,error:"Not found."},404);const quote=await env.QUOTE_UPLOADS.get(o.quote_key);const rec=quote?await quote.json():null;key=rec?.previews?.[side]?.key;}
+    if(!key)return reply({ok:false,error:"Image unavailable."},404);const f=await env.QUOTE_UPLOADS.get(key);return f?new Response(f.body,{headers:{"content-type":"image/png","cache-control":"no-store","x-content-type-options":"nosniff"}}):reply({ok:false,error:"Image unavailable."},404);
+  }
+  if(action==="artwork"&&admin){const o=await db.prepare("SELECT * FROM tap_orders WHERE id=?").bind(url.searchParams.get("id")).first();const q=o&&await env.QUOTE_UPLOADS.get(o.quote_key);const rec=q&&await q.json();const key=rec?.artwork?.key;const f=key&&await env.QUOTE_UPLOADS.get(key);return f?new Response(f.body,{headers:{"content-type":"application/octet-stream","content-disposition":'attachment; filename="original-artwork"',"cache-control":"no-store","x-content-type-options":"nosniff"}}):reply({ok:false,error:"Artwork unavailable."},404);}
+  const ps=admin?await rowList(db.prepare(selectProfile+" ORDER BY p.created_at DESC LIMIT 250")):await rowList(db.prepare(selectProfile+" WHERE a.owner_email=? ORDER BY p.created_at DESC").bind(actor.email));
+  const orders=admin?await rowList(db.prepare("SELECT * FROM tap_orders ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_orders WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
+  const requests=admin?await rowList(db.prepare("SELECT * FROM tap_requests ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_requests WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
+  const designs=admin?await rowList(db.prepare("SELECT id,slug,description,approved_at FROM tap_designs ORDER BY approved_at DESC LIMIT 250")):await rowList(db.prepare("SELECT d.id,d.slug,d.description,d.approved_at FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE a.owner_email=? ORDER BY d.approved_at DESC").bind(actor.email));
+  const profiles=await Promise.all(ps.map(async p=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email}:{})})));
+  const cleanOrders=orders.map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id}));
+  const cleanRequests=requests.map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
+  return reply({ok:true,email:actor.email,profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
+ }
+ if(request.method!=="POST"||!sameOrigin(request))return reply({ok:false,error:"Request not allowed."},403);
+ if(Number(request.headers.get("content-length")||0)>100000)return reply({ok:false,error:"Request too large."},413);
+ const body=await request.json(),act=body.action;
+ if(!admin&&!await verifyHuman(request,env,body.token))return reply({ok:false,error:"Complete human verification."},400);
+ const p=body.slug?await profileFor(body.slug):null;
+ if(!p)return reply({ok:false,error:"Profile not found."},404);
+ const id=crypto.randomUUID(),time=now();
+ if(!admin){
+  if(act==="privacy"){if(!isActive(p)||!p.content_json)return reply({ok:false,error:"An active membership is required."},409);
+   const content=JSON.parse(p.content_json),next=normalizeProfile({...rawProfile(content),showcase:body.showcase});
+   await db.batch([db.prepare("UPDATE tap_profiles SET content_json=?,showcase_approved=CASE WHEN ?=0 THEN 0 ELSE showcase_approved END,updated_at=? WHERE slug=? AND content_json=?").bind(JSON.stringify(next),next.showcase.enabled?1:0,time,p.slug,p.content_json),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(id,p.slug,actor.email,"showcase-privacy",JSON.stringify(next.showcase),time)]);
+   return reply({ok:true});
+  }
+  if(act==="request"){
+   if(!["update","support","redesign"].includes(body.kind)||!clean(body.details))return reply({ok:false,error:"Enter request details."},400);
+   if(body.kind!=="support"&&!isActive(p))return reply({ok:false,error:"An active membership is required."},409);
+   const recent=await db.prepare("SELECT COUNT(*) AS n FROM tap_requests WHERE owner_email=? AND created_at>?").bind(actor.email,new Date(Date.now()-3600000).toISOString()).first();if(recent.n>=8)return reply({ok:false,error:"Too many requests. Try again later."},429);
+   const charge=body.kind==="update"&&await count(p)>=policy.updates?policy.extraUpdate:body.kind==="redesign"?policy.redesign:0;
+   await db.prepare("INSERT INTO tap_requests(id,slug,owner_email,kind,details,status,charge_cents,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,p.slug,actor.email,body.kind,clean(body.details),charge?"awaiting_payment_review":"submitted",charge,time,time).run();
+   return reply({ok:true,id,chargeCents:charge});
+  }
+  if(act==="reorder"){const qty=Number(body.quantity),design=await db.prepare("SELECT * FROM tap_designs WHERE id=? AND slug=?").bind(clean(body.designId,100),p.slug).first();
+   if(!isActive(p)||!design||body.confirmed!==true||!Number.isSafeInteger(qty)||qty<1||qty>1000)return reply({ok:false,error:"Review the original approved card and confirm a valid quantity."},400);
+   const recent=await db.prepare("SELECT COUNT(*) AS n FROM tap_orders WHERE owner_email=? AND created_at>?").bind(actor.email,new Date(Date.now()-3600000).toISOString()).first();if(recent.n>=8)return reply({ok:false,error:"Too many orders. Try again later."},429);
+   const original=await db.prepare("SELECT quote_key FROM tap_orders WHERE id=?").bind(design.original_order_id).first();
+   await db.batch([db.prepare("INSERT INTO tap_orders(id,slug,owner_email,quote_key,status,created_at,kind,amount_cents,design_id,quantity,approved_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,p.slug,actor.email,original.quote_key,"awaiting_payment",time,"copy",qty*policy.copy,design.id,qty,time,time),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),p.slug,actor.email,"duplicate-approved",JSON.stringify({orderId:id,designId:design.id,quantity:qty}),time)]);
+   return reply({ok:true,id,amountCents:qty*policy.copy});
+  }
+  if(act==="approve-proof"){
+   const o=await db.prepare("SELECT * FROM tap_orders WHERE id=? AND slug=? AND owner_email=? AND status='awaiting_approval'").bind(clean(body.orderId,100),p.slug,actor.email).first();
+   if(!o||body.confirmed!==true)return reply({ok:false,error:"Review and confirm both sides of the proof."},400);
+   const stored=await env.QUOTE_UPLOADS.get(o.quote_key);const rec=stored&&await stored.json();
+   if(!rec?.previews?.front?.key||!rec?.previews?.back?.key)return reply({ok:false,error:"Proof files unavailable."},409);
+   const result=await db.batch([db.prepare("INSERT INTO tap_designs(id,slug,original_order_id,front_key,back_key,artwork_key,approved_at,destination,description) SELECT ?,slug,id,?,?,?,?,?,? FROM tap_orders WHERE id=? AND status='awaiting_approval'").bind(id,rec.previews.front.key,rec.previews.back.key,rec.artwork?.key||null,time,"https://runidesigns.com/tap/"+p.slug,"Approved original card",o.id),db.prepare("UPDATE tap_orders SET status='awaiting_payment',design_id=?,approved_at=?,updated_at=? WHERE id=? AND status='awaiting_approval'").bind(id,time,time,o.id)]);
+   if(!result[1].meta.changes)return reply({ok:false,error:"Order already updated."},409);
+   return reply({ok:true});
+  }
+  return reply({ok:false,error:"Unknown customer action."},400);
+ }
+ if(act==="visibility"){if(!["auto","active","inactive"].includes(body.value)||!clean(body.reason,300)||body.value==="active"&&!p.content_json)return reply({ok:false,error:"Choose a visibility setting and enter a reason."},400);
+  await db.batch([db.prepare("UPDATE tap_profiles SET visibility_override=?,updated_at=? WHERE slug=?").bind(body.value,time,p.slug),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(id,p.slug,actor.email,"visibility",JSON.stringify({from:p.visibility_override,to:body.value,reason:clean(body.reason,300)}),time)]);return reply({ok:true});}
+ if(act==="grace"){await db.prepare("UPDATE tap_profiles SET grace_visible=?,updated_at=? WHERE slug=?").bind(body.value===true?1:0,time,p.slug).run();await audit(db,p.slug,actor.email,"grace-visibility",{visible:body.value===true});return reply({ok:true});}
+ if(act==="showcase"){const permitted=JSON.parse(p.content_json||"null")?.showcase?.enabled===true;if(body.value===true&&!permitted)return reply({ok:false,error:"Customer has not opted in."},409);await db.prepare("UPDATE tap_profiles SET showcase_approved=?,updated_at=? WHERE slug=?").bind(body.value===true?1:0,time,p.slug).run();await audit(db,p.slug,actor.email,"showcase-approval",{approved:body.value===true});return reply({ok:true});}
+ if(act==="profile"){if(!p.content_json)return reply({ok:false,error:"No retained content."},409);const previous=JSON.parse(p.content_json),next=normalizeProfile({...body.profile,showcase:previous.showcase});await db.prepare("UPDATE tap_profiles SET content_json=?,updated_at=? WHERE slug=?").bind(JSON.stringify(next),time,p.slug).run();await audit(db,p.slug,actor.email,"profile-edit",{});return reply({ok:true});}
+ if(act==="order"){const next=body.status,o=await db.prepare("SELECT * FROM tap_orders WHERE id=? AND slug=?").bind(clean(body.orderId,100),p.slug).first();const transitions={new:["under_review"],under_review:["awaiting_approval"],awaiting_approval:["under_review"],paid:["in_production"],in_production:["ready"],ready:["completed"]};if(!o||!transitions[o.status]?.includes(next))return reply({ok:false,error:"Invalid order transition. Payment and customer approval cannot be bypassed."},409);await db.prepare("UPDATE tap_orders SET status=?,updated_at=? WHERE id=? AND status=?").bind(next,time,o.id,o.status).run();await audit(db,p.slug,actor.email,"order-status",{id:o.id,to:next});return reply({ok:true});}
+ if(act==="request-status"){const r=await db.prepare("SELECT * FROM tap_requests WHERE id=? AND slug=?").bind(clean(body.requestId,100),p.slug).first(),next=body.status;if(!r||!["in_progress","completed","declined"].includes(next)||["completed","declined","awaiting_payment_review"].includes(r.status))return reply({ok:false,error:"Request cannot be changed before required payment."},409);
+  if(next==="completed"&&r.kind==="update"&&r.charge_cents===0){
+    if(!p.update_period_start||!p.update_period_end)return reply({ok:false,error:"Update allowance is not active."},409);
+    const result=await db.prepare("UPDATE tap_requests SET status='completed',completed_at=?,updated_at=? WHERE id=? AND status NOT IN ('completed','declined') AND (SELECT COUNT(*) FROM tap_requests WHERE slug=? AND kind='update' AND charge_cents=0 AND status='completed' AND completed_at>=? AND completed_at<?)<4").bind(time,time,r.id,p.slug,p.update_period_start,p.update_period_end).run();
+    if(!result.meta.changes)return reply({ok:false,error:"Included update allowance exhausted. Review the additional update fee."},409);
+  }else await db.prepare("UPDATE tap_requests SET status=?,completed_at=?,updated_at=? WHERE id=? AND status NOT IN ('completed','declined')").bind(next,next==="completed"?time:null,time,r.id).run();
+  await audit(db,p.slug,actor.email,"request-status",{id:r.id,to:next});return reply({ok:true});
+ }
+ return reply({ok:false,error:"Unknown administrator action."},400);
+ }catch(error){console.error("Runi portal request failed",error?.name);return reply({ok:false,error:"The request could not be completed. Please review the data or try again."},400);}
+}

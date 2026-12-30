@@ -484,8 +484,8 @@ export async function onRequest(context) {
       try{
         await env.RUNI_DB.batch([
           env.RUNI_DB.prepare("INSERT INTO tap_addresses(slug,quote_id,owner_email,reserved_at) VALUES(?,?,?,?)").bind(profileSlug,quoteId,email.toLowerCase(),createdAt),
-          env.RUNI_DB.prepare("INSERT INTO tap_profiles(slug,content_json,image_key,created_at,updated_at) VALUES(?,?,?,?,?)").bind(profileSlug,JSON.stringify(digitalProfile),profileImageKey,createdAt,createdAt),
-          env.RUNI_DB.prepare("INSERT INTO tap_orders(id,slug,owner_email,quote_key,created_at) VALUES(?,?,?,?,?)").bind(quoteId,profileSlug,email.toLowerCase(),recordKey,createdAt)
+          env.RUNI_DB.prepare("INSERT INTO tap_profiles(slug,content_json,image_key,created_at,updated_at,cycle,grace_visible) VALUES(?,?,?,?,?,?,COALESCE((SELECT CAST(value AS INTEGER) FROM tap_settings WHERE key='grace_visible'),0))").bind(profileSlug,JSON.stringify(digitalProfile),profileImageKey,createdAt,createdAt,tapOrder.membershipCycle),
+          env.RUNI_DB.prepare("INSERT INTO tap_orders(id,slug,owner_email,quote_key,created_at,amount_cents,quantity,updated_at) VALUES(?,?,?,?,?,?,?,?)").bind(quoteId,profileSlug,email.toLowerCase(),recordKey,createdAt,tapOrder.pricingCents.total,tapOrder.quantity,createdAt)
         ]);
       }catch(error){
         // The unique primary key is the final authority, not the earlier availability check.
