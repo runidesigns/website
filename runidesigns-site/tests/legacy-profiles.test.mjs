@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {legacyRecord,normalizeLegacy,readLegacy} from "../shared/runi-legacy.mjs";
+test("legacy pages retain existing addresses without inventing billing status",()=>{const f=legacyRecord("founder"),m=legacyRecord("mundo");assert.equal(f.tapUrl,"/tap/");assert.equal(f.showcaseUrl,"/showcase/runi-designs/");assert.equal(f.type,"internal");assert.equal(m.tapUrl,"/tap/mundo-latino/");assert.equal(m.type,"legacy");assert.equal(m.content.listed,false);assert.equal(m.showcaseUrl,null);});
+test("founder showcase can be hidden without changing NFC destination",()=>{const p=legacyRecord("founder");const next=legacyRecord("founder",{...p.content,listed:false});assert.equal(next.content.listed,false);assert.equal(next.tapUrl,p.tapUrl);});
+test("no client listing without consent and no unsafe link protocol",()=>{const f=legacyRecord("founder"),m=legacyRecord("mundo");assert.throws(()=>normalizeLegacy("founder",{...f.content,instagram:"javascript:alert(1)"}));const n=legacyRecord("mundo",{...m.content,complimentary:true,listed:true});assert.equal(n.type,"complimentary");assert.equal(n.content.listed,false);});
+test("stored legacy edits are read from existing D1 settings",async()=>{const c={...legacyRecord("founder").content,bio:"Updated description"};const db={prepare(sql){assert.match(sql,/tap_settings/);return{bind(key){assert.equal(key,"legacy_founder");return{first:async()=>({value:JSON.stringify(c)})}}}}};assert.equal((await readLegacy(db,"founder")).content.bio,"Updated description");});

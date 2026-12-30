@@ -1,3 +1,4 @@
+import {legacyDirectory,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
 import {checkout,activate,billingPortal,testBillingEnabled} from "./runi-stripe.mjs";
 import {identity,reply,sameOrigin,verifyHuman} from "./runi-auth.mjs";
 import {policy} from "./runi-tap.mjs";
@@ -36,12 +37,18 @@ export async function portal(context,role){
   const profiles=await Promise.all(ps.map(async p=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email}:{})})));
   const cleanOrders=orders.map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email}:{})}));
   const cleanRequests=requests.map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
-  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
+  return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:await legacyDirectory(db),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
  }
  if(request.method!=="POST"||!sameOrigin(request))return reply({ok:false,error:"Request not allowed."},403);
  if(Number(request.headers.get("content-length")||0)>100000)return reply({ok:false,error:"Request too large."},413);
  const body=await request.json(),act=body.action;
  if(!admin&&!await verifyHuman(request,env,body.token))return reply({ok:false,error:"Complete human verification."},400);
+ if(admin&&act==="legacy-profile"){
+   if(!legacyIds.includes(body.id))return reply({ok:false,error:"Unknown existing profile."},400);
+   let content;try{content=normalizeLegacy(body.id,body.content);}catch(e){return reply({ok:false,error:e.message},400);}
+   const previous=await readLegacy(db,body.id);
+   await db.batch([db.prepare("INSERT INTO tap_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("legacy_"+body.id,JSON.stringify(content)),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),null,actor.email,"legacy-profile-edit",JSON.stringify({id:body.id,previous:previous.content,next:content}),now())]);return reply({ok:true});
+ }
  if(admin&&act==="settings"){
    const allowed=["grace_visible","grace_enabled","admin_reminders","customer_reminders"],key=body.key;
    if(!allowed.includes(key)||typeof body.value!=="boolean")return reply({ok:false,error:"Invalid setting."},400);
