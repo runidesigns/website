@@ -11,3 +11,12 @@ export async function lifecycleMap(db){return new Map(((await db.prepare("SELECT
 export function trashDeadline(time){return businessDayEnd(new Date(time),7).toISOString();}
 export function recoverable(mark,now=Date.now()){return mark?.state==="deleted"&&!mark.purging&&Number.isFinite(Date.parse(mark.restoreUntil))&&Date.parse(mark.restoreUntil)>now;}
 export function trashMark(previous,time,reason){return {state:"deleted",at:time,reason,restoreUntil:trashDeadline(time),previousState:previous?.state||null};}
+
+// A failed conditional insert rolls back the D1 batch, including any changes to the record.
+// The guard also checks the database clock for a recovery at the exact deadline.
+export function lifecycleGuard(db,kind,id,previous,operation){
+ const k=key(kind,id);
+ const sql=previous?"NOT EXISTS(SELECT 1 FROM tap_settings WHERE key=? AND value=?)":"EXISTS(SELECT 1 FROM tap_settings WHERE key=?)";
+ const deadline=operation==="restore"&&previous?.state==="deleted"?" OR strftime('%Y-%m-%dT%H:%M:%fZ','now')>=?":"";
+ return db.prepare("INSERT INTO tap_settings(key,value) SELECT '__lifecycle_guard__',NULL WHERE "+sql+deadline).bind(k,...(previous?[JSON.stringify(previous)]:[]),...(deadline?[previous.restoreUntil]:[]));
+}

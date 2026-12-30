@@ -1,4 +1,4 @@
-import {lifecycle,blocked,orderCanRemove,confirmed,saveLifecycle,lifecycleMap,key as lifeKey,recoverable,trashMark} from "./runi-lifecycle.mjs";
+import {lifecycle,blocked,orderCanRemove,confirmed,saveLifecycle,lifecycleMap,key as lifeKey,recoverable,trashMark,lifecycleGuard} from "./runi-lifecycle.mjs";
 import {prepareAdminProfile,replaceImage,legacyTapChange} from "./runi-admin-profile.mjs";
 import {fullLegacyDirectory,fullLegacy,legacyImage,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
 import {checkout,activate,billingPortal,testBillingEnabled} from "./runi-stripe.mjs";
@@ -39,10 +39,10 @@ export async function portal(context,role){
   const requests=admin?await rowList(db.prepare("SELECT * FROM tap_requests ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_requests WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const designs=admin?await rowList(db.prepare("SELECT id,slug,description,approved_at FROM tap_designs ORDER BY approved_at DESC LIMIT 250")):await rowList(db.prepare("SELECT d.id,d.slug,d.description,d.approved_at FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE a.owner_email=? ORDER BY d.approved_at DESC").bind(actor.email));
   const marks=await lifecycleMap(db),rows=ps.map(p=>({p,life:marks.get(lifeKey("profile",p.slug)),show:marks.get(lifeKey("showcase",p.slug))}));
-  const profiles=await Promise.all(rows.filter(x=>admin?x.life?.state!=="deleted":!blocked(x.life)).map(async ({p,life,show})=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email,hasImage:!!p.image_key,lifecycle:life?.state||"",showcaseLifecycle:show?.state||""}:{})})));
+  const profiles=await Promise.all(rows.filter(x=>admin?x.life?.state!=="deleted":!blocked(x.life)).map(async ({p,life,show})=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),showcaseLifecycle:show?.state||"",hasImage:!!p.image_key,...(admin?{ownerEmail:p.owner_email,lifecycle:life?.state||""}:{})})));
   const cleanOrders=orders.filter(o=>o.status!=="deleted"&&(admin||o.status!=="archived")).map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email,payment_id,checkout_session_id})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email,canDelete:orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),canArchive:status==="completed"||orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),archivedFrom:status==="archived"?marks.get(lifeKey("order",id))?.previousStatus:null}:{})}));
   const cleanRequests=requests.filter(r=>admin||!blocked(marks.get(lifeKey("profile",r.slug)))).map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
-  const trash=admin?[...marks].filter(([,m])=>m.state==="deleted"&&m.restoreUntil&&!m.purged).map(([k,m])=>{const [,kind,...parts]=k.split(":"),id=parts.join(":");return {kind,id,deletedAt:m.at,restoreUntil:m.restoreUntil,canRestore:recoverable(m),purging:!!m.purging};}).sort((a,b)=>b.deletedAt.localeCompare(a.deletedAt)):[];
+  const trash=admin?[...marks].filter(([,m])=>m.state==="deleted"&&m.restoreUntil&&!m.purged).map(([k,m])=>{const [,kind,...parts]=k.split(":"),id=parts.join(":");const o=orders.find(x=>x.id===id),p=ps.find(x=>x.slug===id);let label=id;if(kind==="order"&&o)label=(o.tier?"Runi Tap "+o.tier:"Card order")+(o.slug?" · "+o.slug:"");else if(p?.content_json){const c=JSON.parse(p.content_json);label=c.business||c.name||id;}else if(kind.startsWith("legacy"))label=id==="founder"?"Runi Designs":"Mundo Latino";return {kind,id,label,deletedAt:m.at,restoreUntil:m.restoreUntil,canRestore:recoverable(m),purging:!!m.purging};}).sort((a,b)=>b.deletedAt.localeCompare(a.deletedAt)):[];
   return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs:designs.filter(d=>admin||!blocked(marks.get(lifeKey("profile",d.slug)))),...(admin?{trash,legacyProfiles:(await fullLegacyDirectory(db)).filter(p=>p.lifecycle!=="deleted").map(({imageKey,...p})=>({...p,hasImage:!!imageKey,originalImage:p.useOriginalImage?legacyImage(p.id):null})),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
  }
  if(request.method!=="POST"||!sameOrigin(request))return reply({ok:false,error:"Request not allowed."},403);
@@ -55,12 +55,12 @@ export async function portal(context,role){
    if(!target||!reason||!confirmed(kind,target,op,body))return reply({ok:false,error:"Enter a reason and confirm the exact action and record identifier."},400);
    const prev=await lifecycle(db,kind,target),time=now();
    if(op==="restore"&&prev?.state!=="archived"&&!recoverable(prev)||op!=="restore"&&prev?.state==="deleted"||op==="archive"&&prev?.state==="archived")return reply({ok:false,error:"This record cannot be changed."},409);
-   let slug=null,statements=[],value=op==="delete"?trashMark(prev,time,reason):{state:op==="restore"?"restored":"archived",at:time,reason};
+   let slug=null,statements=[lifecycleGuard(db,kind,target,prev,op)],value=op==="delete"?trashMark(prev,time,reason):{state:op==="restore"?"restored":"archived",at:time,reason};
    if(kind==="order"){
     const o=await db.prepare("SELECT * FROM tap_orders WHERE id=?").bind(target).first();if(!o)return reply({ok:false,error:"Order not found."},404);slug=o.slug;
     if(op==="delete"){
      if(!orderCanRemove(o)||await db.prepare("SELECT id FROM tap_designs WHERE original_order_id=?").bind(target).first())return reply({ok:false,error:"Only unpaid, unapproved orders with no checkout or approved design can be deleted."},409);
-     value.previousStatus=o.status;statements.push(db.prepare("UPDATE tap_orders SET status='deleted',updated_at=? WHERE id=? AND status=? AND payment_id IS NULL AND checkout_session_id IS NULL AND approved_at IS NULL AND design_id IS NULL").bind(time,target,o.status));
+     value.previousStatus=o.status;statements.push(db.prepare("INSERT INTO tap_settings(key,value) SELECT '__lifecycle_guard__',NULL WHERE NOT EXISTS(SELECT 1 FROM tap_orders WHERE id=? AND status=? AND payment_id IS NULL AND checkout_session_id IS NULL AND approved_at IS NULL AND design_id IS NULL)").bind(target,o.status));statements.push(db.prepare("UPDATE tap_orders SET status='deleted',updated_at=? WHERE id=? AND status=? AND payment_id IS NULL AND checkout_session_id IS NULL AND approved_at IS NULL AND design_id IS NULL").bind(time,target,o.status));
     }else if(op==="archive"){
      if(o.status!=="completed"&&!orderCanRemove(o))return reply({ok:false,error:"Complete the order or resolve its approval and payment before archiving."},409);
      value.previousStatus=o.status;statements.push(db.prepare("UPDATE tap_orders SET status='archived',updated_at=? WHERE id=? AND status=?").bind(time,target,o.status));
@@ -80,8 +80,9 @@ export async function portal(context,role){
    }else{
     if(!legacyIds.includes(target))return reply({ok:false,error:"Existing profile not found."},404);
     // Existing custom pages are disabled by a tombstone; their original source and permanent address are retained.
+    if(kind==="legacy"&&op==="restore"){const listing=await lifecycle(db,"legacy-showcase",target);if(!blocked(listing))statements.push(saveLifecycle(db,"legacy-showcase",target,{state:"restored",at:time,reason:"Profile restored; listing requires reapproval."}));}
    }
-   await db.batch([...statements,saveLifecycle(db,kind,target,value),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor.email,"admin-"+op,JSON.stringify({kind,target,reason,previous:prev?.state||null}),time)]);
+   try{await db.batch([...statements,saveLifecycle(db,kind,target,value),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor.email,"admin-"+op,JSON.stringify({kind,target,reason,previous:prev?.state||null}),time)]);}catch{return reply({ok:false,error:"The record changed or recovery expired. Refresh and try again."},409);}
    return reply({ok:true});
  }
  if(admin&&act==="legacy-full"){
