@@ -1,3 +1,4 @@
+import {normalizeProfile,validSlug} from "../../shared/runi-profile.mjs";
 import {estimate,money,directUrl} from "../../shared/runi-tap.mjs";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -323,7 +324,7 @@ export async function onRequest(context) {
 
     // Card images are private quote assets, generated from the visible card canvases.
     const isStudioCard = getText(formData,"studio_card")==="1";
-    let tapOrder=null;
+    let tapOrder=null, digitalProfile=null, profileSlug=null, profileImage=null;
     if(isStudioCard){
       const tier=getText(formData,"card_tier"),cycle=getText(formData,"membership_cycle"),qty=Number(quantity);
       let pricing;
@@ -331,10 +332,24 @@ export async function onRequest(context) {
       const destination=tier==="direct"?directUrl(getText(formData,"direct_url")):null;
       if(tier==="direct"&&(!destination||getText(formData,"destination_confirmed")!=="1"))return jsonResponse({ok:false,error:"Confirm the permanent destination URL."},400);
       if(tier==="connect"&&getText(formData,"membership_acknowledged")!=="1")return jsonResponse({ok:false,error:"Confirm the recurring membership requirement."},400);
+      if(tier==="connect"){
+        profileSlug=getText(formData,"profile_slug");
+        if(!validSlug(profileSlug)||getText(formData,"profile_confirmed")!=="1")return jsonResponse({ok:false,error:"Confirm your permanent profile address."},400);
+        if(!env.RUNI_DB)return jsonResponse({ok:false,error:"Profile reservations are not enabled yet."},503);
+        try{const raw=getText(formData,"digital_profile");if(raw.length>40000)throw Error("Profile is too large.");digitalProfile=normalizeProfile(JSON.parse(raw));}catch(error){return jsonResponse({ok:false,error:error.message||"Invalid digital profile."},400);}
+        const exists=await env.RUNI_DB.prepare("SELECT slug FROM tap_addresses WHERE slug=?").bind(profileSlug).first();
+        if(exists)return jsonResponse({ok:false,error:"This permanent profile address is unavailable."},409);
+        const image=formData.get("profile_image");
+        if(image instanceof File&&image.size){
+          const h=new Uint8Array(await image.slice(0,24).arrayBuffer());const v=new DataView(h.buffer);
+          if(image.type!=="image/png"||image.size>3*1024*1024||h.length!==24||h[0]!==137||h[1]!==80||h[2]!==78||h[3]!==71||h[4]!==13||h[5]!==10||h[6]!==26||h[7]!==10||v.getUint32(12)!==0x49484452||v.getUint32(16)<1||v.getUint32(20)<1||v.getUint32(16)>800||v.getUint32(20)>800)return jsonResponse({ok:false,error:"Invalid profile image."},400);
+          profileImage=image;
+        }
+      }
       tapOrder={tier,quantity:qty,pricingCents:pricing,membershipCycle:tier==="connect"?cycle:null,destination,destinationConfirmed:tier==="direct",membershipAcknowledged:tier==="connect",status:"quote-only"};
       message+="\n\nCard tier: "+tier+"\nPhysical cards: "+money(pricing.physical)+"\nInitial membership: "+money(pricing.membership)+"\nEstimated total: "+money(pricing.total)+" (before taxes and shipping)";
       if(destination)message+="\nApproved destination for review: "+destination;
-      if(tier==="connect")message+="\nBilling preference: "+cycle+"; renewal "+money(pricing.renewal)+". Profile address/setup pending separate approval. No billing activated.";
+      if(tier==="connect")message+="\nBilling preference: "+cycle+"; renewal "+money(pricing.renewal)+". Permanent profile address: "+profileSlug+". No billing activated.";
     }
     const previewFiles = [];
     for (const side of ["front","back"]) {
@@ -429,6 +444,8 @@ export async function onRequest(context) {
       message += "\n\nPrivate saved design previews (Cloudflare R2 quote storage):\n" +
         Object.entries(previews).map(([side,asset])=>side+": "+asset.key).join("\n");
     }
+    let profileImageKey=null;
+    if(profileImage){profileImageKey="quotes/"+dateFolder+"/"+quoteId+"/previews/profile.png";await env.QUOTE_UPLOADS.put(profileImageKey,profileImage.stream(),{httpMetadata:{contentType:"image/png"}});}
     const quoteRecord = {
       quoteId,
       createdAt,
@@ -442,6 +459,7 @@ export async function onRequest(context) {
       message,
       artwork: artworkDetails,
       ...(tapOrder ? {tapOrder} : {}),
+      ...(digitalProfile ? {profileSlug,digitalProfile,profileImageKey} : {}),
       ...(previewFiles.length ? {previews} : {}),
     };
 
@@ -462,6 +480,20 @@ export async function onRequest(context) {
         },
       },
     );
+    if(digitalProfile){
+      try{
+        await env.RUNI_DB.batch([
+          env.RUNI_DB.prepare("INSERT INTO tap_addresses(slug,quote_id,owner_email,reserved_at) VALUES(?,?,?,?)").bind(profileSlug,quoteId,email.toLowerCase(),createdAt),
+          env.RUNI_DB.prepare("INSERT INTO tap_profiles(slug,content_json,image_key,created_at,updated_at) VALUES(?,?,?,?,?)").bind(profileSlug,JSON.stringify(digitalProfile),profileImageKey,createdAt,createdAt),
+          env.RUNI_DB.prepare("INSERT INTO tap_orders(id,slug,owner_email,quote_key,created_at) VALUES(?,?,?,?,?)").bind(quoteId,profileSlug,email.toLowerCase(),recordKey,createdAt)
+        ]);
+      }catch(error){
+        // The unique primary key is the final authority, not the earlier availability check.
+        const taken=await env.RUNI_DB.prepare("SELECT slug FROM tap_addresses WHERE slug=?").bind(profileSlug).first();
+        await env.QUOTE_UPLOADS.delete([recordKey,...Object.values(previews).map(a=>a.key),...(artworkDetails?[artworkDetails.key]:[]),...(profileImageKey?[profileImageKey]:[])]);
+        return jsonResponse({ok:false,error:taken?"This permanent profile address is unavailable. Choose another.":"Profile reservation could not be completed."},taken?409:503);
+      }
+    }
 let notificationSent = false;
 
 try {

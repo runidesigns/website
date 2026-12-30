@@ -1,0 +1,30 @@
+---
+import {fields,slots} from "../../shared/runi-profile.mjs";
+---
+<fieldset class="design-group" id="profile-composer" hidden>
+<legend>03 · Digital profile</legend>
+<p class="tap-note">One signature layout. Customize your information and colors, not the layout.</p>
+<label>Permanent profile address<input id="profile-slug" maxlength="48" placeholder="your-business" autocomplete="off" /></label>
+<p class="tap-note" data-no-translate>runidesigns.com/tap/<strong id="slug-preview">your-business</strong></p>
+<button type="button" class="tap-btn outline" id="slug-check">Check availability</button><p id="slug-status" role="status" class="tap-note"></p>
+<label class="choice"><input type="checkbox" id="slug-confirm"/><span>I understand my profile address is permanent after submission.</span></label>
+{Object.entries(fields).map(([key,label])=><label>{label}{key==="bio"?<textarea data-profile-field={key} maxlength="500" rows="3"/>:<input data-profile-field={key} maxlength={key==="address"?180:100}/>}</label>)}
+<label>Profile image<select id="profile-image-mode"><option value="logo">Business logo</option><option value="photo">Profile photo</option></select></label>
+<label>Upload full-color logo or photo<input type="file" id="profile-image" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" /></label>
+<button type="button" id="profile-reuse" class="tap-btn outline">Use my engraving artwork</button><p class="tap-note" id="profile-image-status" role="status">Optional. Original logo proportions are preserved.</p>
+<label>Color scheme<select id="profile-palette"></select></label>
+<div id="profile-swatches" class="profile-swatches" aria-hidden="true"></div>
+<h3>Profile links</h3><p id="profile-counter" aria-live="polite" data-no-translate>0 / 12</p><p class="tap-note">Choose up to 12 links. Basic information and Save Contact do not count.</p>
+{slots.map(([key,label,type])=><label>{label}<input data-profile-link={key} type={type==="url"?"url":type==="email"?"email":"tel"} maxlength="2048" placeholder={type==="url"?"https://":type==="email"?"name@example.com":"+1 555 555 5555"}/></label>)}
+<label>Custom link label<input id="profile-custom-label" maxlength="40"/></label>
+<h3>Optional public Showcase</h3><label class="choice"><input type="checkbox" id="showcase-enabled"/><span>Feature my business in the Runi Tap Showcase.</span></label>
+<div id="showcase-fields" hidden><p class="tap-note">Select only the information you want publicly visible. Your full contact profile is unlisted, but anyone with its URL can open it.</p>
+{Object.entries(fields).map(([key,label])=><label class="choice"><input type="checkbox" data-public-field={key}/><span>{label}</span></label>)}
+<label class="choice"><input type="checkbox" id="public-image"/><span>Profile image</span></label>
+{slots.map(([key,label])=><label class="choice"><input type="checkbox" data-public-link={key}/><span>{label}</span></label>)}
+<label class="choice"><input type="checkbox" id="public-save"/><span>Save Contact (public information only)</span></label></div>
+<p id="profile-error" class="tap-note" role="status"></p>
+<label>Preview view<select id="profile-view"><option value="full">NFC / QR profile</option><option value="public">Public Showcase</option></select></label>
+<div id="digital-profile-preview" data-no-translate></div>
+</fieldset>
+<style>.profile-swatches{display:flex;gap:8px;margin-bottom:16px}.profile-swatches span{width:36px;height:36px;border:1px solid #acb7a5;border-radius:8px}#profile-counter{font-weight:750;color:#36533c}#profile-error{color:#96382b}#digital-profile-preview{margin:18px 0}</style>

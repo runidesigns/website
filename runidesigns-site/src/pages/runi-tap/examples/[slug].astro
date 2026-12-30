@@ -1,15 +1,10 @@
 ---
-import LanguageSwitch from "../../../components/LanguageSwitch.astro";
 import {examples} from "../../../data/tapExamples";
+import {renderProfile} from "../../../../shared/runi-profile.mjs";
+import LanguageSwitch from "../../../components/LanguageSwitch.astro";
 export function getStaticPaths(){return examples.map(e=>({params:{slug:e.slug},props:{example:e}}));}
 const {example:e}=Astro.props;
+const demo={name:e.name,title:e.role,bio:"A fictional example of the standard Runi Tap profile.",palette:{bg:e.bg,ink:e.ink,accent:e.accent,buttonInk:e.bg},links:{website:{label:"Website"},services:{label:"Services"},appointments:{label:"Book appointment"},instagram:{label:"Instagram"}},save:true};
 ---
-<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>{e.title} | Runi Tap demo</title><link rel="icon" href="/images/runi-favicon.svg" /></head>
-<body style={`--bg:${e.bg};--ink:${e.ink};--accent:${e.accent}`}>
-<main><LanguageSwitch /><a class="back" href="/runi-tap/examples/">← All designs</a><p class="demo">DEMO PROFILE · FICTIONAL</p><div class="avatar">{e.initial}</div><h1>{e.name}</h1><p>{e.role}</p><button type="button" id="save-contact">Try saving a contact</button><p id="notice" role="status" hidden>This is a fictional profile. A real card would download a contact file.</p>
-{e.links.map(link=><details><summary>{link}</summary><p>This is a sample section for {link.toLowerCase()}. Your real profile can link to your own website, services and contact information.</p></details>)}<a class="quote" href="/?product=Runi%20Tap%20Digital%20Card#quote">Request your own digital card ↗</a><footer>Digital card demo by <a href="/runi-tap/">Runi Tap</a></footer></main>
-<script>const button=document.getElementById("save-contact");button?.addEventListener("click",()=>{const notice=document.getElementById("notice");if(notice)notice.hidden=false;});</script>
-</body></html>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;}main{max-width:460px;padding:30px 22px;margin:auto;text-align:center;}.back{display:block;text-align:left;color:inherit;font-size:14px;}.demo{font-size:11px;letter-spacing:.13em;margin-top:28px}.avatar{width:88px;height:88px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;margin:24px auto 12px;font-size:30px;font-weight:800}h1{font-size:36px;letter-spacing:-.05em;line-height:1.05;margin:12px 0}button,summary,.quote{display:block;width:100%;padding:14px;border:1px solid var(--accent);background:transparent;border-radius:12px;color:var(--ink);font:inherit;font-weight:650;cursor:pointer;text-decoration:none;}button{margin:24px 0 12px;border-width:2px}details{margin:10px 0;text-align:left}details p{padding:0 14px;font-size:14px}.quote{margin-top:24px}footer{margin-top:40px;font-size:12px}a{color:inherit}
-</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>{e.title} | Runi Tap demo</title><link rel="stylesheet" href="/styles/runi-profile.css"/></head><body><main><LanguageSwitch/><a href="/runi-tap/examples/">← All designs</a><p class="demo-label">DEMO PROFILE · FICTIONAL</p><div set:html={renderProfile(demo,{demo:true})}/><a class="cta" href="/runi-tap/customize/?style=card&tier=connect">Customize your card ↗</a></main></body></html>
+<style>body{margin:0;background:#f7f5ef;color:#18231e;font:16px/1.5 system-ui}main{max-width:440px;margin:auto;padding:24px 12px}a{color:inherit}.demo-label{text-align:center;font-size:11px;letter-spacing:.1em}.cta{display:block;text-align:center;background:#d8f36a;color:#18231e;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;margin-top:16px}</style>

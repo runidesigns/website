@@ -1,4 +1,15 @@
 const es = {
+  "Permanent profile address":"Dirección permanente del perfil",
+  "Check availability":"Verificar disponibilidad",
+  "I understand my profile address is permanent after submission.":"Entiendo que la dirección de mi perfil es permanente después del envío.",
+  "Your permanent profile address is reserved when your request is successfully submitted. No membership is activated by this request.":"Tu dirección permanente se reserva cuando se envía correctamente la solicitud. Esta solicitud no activa una membresía.",
+  "One signature layout. Customize your information and colors, not the layout.":"Un diseño uniforme. Personaliza tu información y colores, no la estructura.",
+  "Choose up to 12 links. Basic information and Save Contact do not count.":"Elige hasta 12 enlaces. La información básica y Guardar contacto no cuentan.",
+  "Optional public Showcase":"Vitrina pública opcional",
+  "Feature my business in the Runi Tap Showcase.":"Destacar mi negocio en la vitrina de Runi Tap.",
+  "Select only the information you want publicly visible. Your full contact profile is unlisted, but anyone with its URL can open it.":"Selecciona solo la información que quieres mostrar públicamente. Tu perfil completo no aparece en el directorio, pero cualquiera con su URL puede abrirlo.",
+  "One signature layout, six illustrative color palettes. Your own palette is inspired by your uploaded logo.":"Un diseño uniforme, seis paletas ilustrativas. Tu paleta se inspira en el logotipo que subas.",
+
   "Card service tiers": "Niveles de servicio de tarjetas",
   "Choose how you connect.": "Elige cómo conectarte.",
   "Every card includes personalized engraving on both sides and standard artwork preparation.": "Cada tarjeta incluye grabado personalizado en ambos lados y preparación estándar del diseño.",

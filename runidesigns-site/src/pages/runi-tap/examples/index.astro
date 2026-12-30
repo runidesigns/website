@@ -3,8 +3,8 @@ import TapLayout from "../../../layouts/TapLayout.astro";
 import {examples} from "../../../data/tapExamples";
 ---
 <TapLayout title="Digital card design collection" description="Explore six interactive Runi Tap digital card designs.">
-<div class="tap-wrap"><p class="tap-eyebrow">Design collection</p><h1>Find your style.</h1><p class="tap-lede">Six starting points. Each can be customized around your name, brand, colors and links. Explore fictional examples below.</p>
-<div class="tap-grid tap-section">{examples.map(e=><article class="tap-panel"><div class="example-card" style={`--card-bg:${e.bg};--card-ink:${e.ink};--card-accent:${e.accent}`}><span class="example-avatar">{e.initial}</span><strong>{e.name}</strong><small>{e.role}</small><span class="example-button">Save contact</span>{e.links.map(link=><span class="example-link">{link} ↗</span>)}</div><h3>{e.title}</h3><p>{e.description}</p><a class="tap-btn outline" href={`/runi-tap/examples/${e.slug}/`}>Try this design ↗</a></article>)}</div>
+<div class="tap-wrap"><p class="tap-eyebrow">Design collection</p><h1>Find your style.</h1><p class="tap-lede">One signature layout, six illustrative color palettes. Your own palette is inspired by your uploaded logo.</p>
+<div class="tap-grid tap-section">{examples.map(e=><article class="tap-panel"><div class="example-card" style={`--card-bg:${e.bg};--card-ink:${e.ink};--card-accent:${e.accent}`}><span class="example-avatar">{e.initial}</span><strong>{e.name}</strong><small>{e.role}</small><span class="example-button">Save contact</span>{["Website","Services","Book appointment","Instagram"].map(link=><span class="example-link">{link} ↗</span>)}</div><h3>{e.title}</h3><p>{e.description}</p><a class="tap-btn outline" href={`/runi-tap/examples/${e.slug}/`}>Try this design ↗</a></article>)}</div>
 </div>
 </TapLayout>
 <style>
