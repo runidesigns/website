@@ -5,9 +5,11 @@ import Footer from "../components/Footer.astro";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
 const {
+  noindex = false,
   title = "Runi Designs | Premium Custom Laser Engraving",
   description =
     "Premium custom laser engraving, business branding products, and personalized gifts from Runi Designs.",
@@ -26,6 +28,7 @@ const pageTitle = title.includes("Runi Designs")
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
