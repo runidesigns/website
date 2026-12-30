@@ -323,8 +323,19 @@ export async function onRequest(context) {
 
     // Card images are private quote assets, generated from the visible card canvases.
     const isStudioCard = getText(formData,"studio_card")==="1";
-    let tapOrder=null, digitalProfile=null, profileSlug=null, profileImage=null;
+    let tapOrder=null, digitalProfile=null, profileSlug=null, profileImage=null, engraving=null;
     if(isStudioCard){
+      const frontMode=getText(formData,"front_mode"),backLogo=getText(formData,"back_logo");
+      if(!["name","logo"].includes(frontMode)||!["0","1"].includes(backLogo))return jsonResponse({ok:false,error:"Choose the front and back engraving options."},400);
+      engraving={frontMode,backLogo:backLogo==="1"};
+      if(frontMode==="logo"||engraving.backLogo){
+        const original=formData.get("artwork");
+        if(!(original instanceof File)||!original.size)return jsonResponse({ok:false,error:"Please upload your logo before submitting your request."},400);
+        if(original.size>MAX_FILE_SIZE)return jsonResponse({ok:false,error:"Artwork must be 10 MB or smaller."},413);
+        const extension=original.name.split(".").pop()?.toLowerCase()||"";
+        const types={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",svg:"image/svg+xml"};
+        if(!Object.hasOwn(types,extension)||(original.type&&original.type!==types[extension]))return jsonResponse({ok:false,error:"Choose a PNG, JPG or SVG file up to 10 MB."},400);
+      }
       const tier=getText(formData,"card_tier"),cycle=getText(formData,"membership_cycle"),qty=Number(quantity);
       let pricing;
       try{pricing=estimate(tier,qty,cycle);}catch(error){return jsonResponse({ok:false,error:error.message},400);}
@@ -458,6 +469,7 @@ export async function onRequest(context) {
       message,
       artwork: artworkDetails,
       ...(tapOrder ? {tapOrder} : {}),
+      ...(engraving ? {engraving} : {}),
       ...(digitalProfile ? {profileSlug,digitalProfile,profileImageKey} : {}),
       ...(previewFiles.length ? {previews} : {}),
     };

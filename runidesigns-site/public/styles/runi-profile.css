@@ -8,4 +8,4 @@
 .rt-avatar.rt-photo .rt-image-frame img{object-fit:cover}
 .rt-save{justify-content:space-between;text-align:left;gap:12px;padding:14px 16px;min-height:66px;border-radius:14px}
 .rt-save-copy{display:grid;gap:3px}.rt-save-copy small{font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.1em}.rt-save-copy strong{font-size:16px}
-.rt-save-mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;font-size:23px;line-height:1}
+.rt-save-mark{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;padding:0;line-height:0}.rt-save-mark svg{display:block;width:18px;height:18px;flex:none;margin:0}

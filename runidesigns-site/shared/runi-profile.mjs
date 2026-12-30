@@ -59,7 +59,7 @@ export function renderProfile(p,{image="",demo=false,saveUrl=""}={}){
   const link=k=>{const l=p.links?.[k];return l?demo?'<span class="rt-link">'+esc(l.label)+'</span>':'<a class="rt-link" href="'+esc(l.href)+'" rel="noopener noreferrer">'+esc(l.label)+'</a>':"";};
   const block=(keys,cls="")=>{const html=keys.map(link).join("");return html?'<div class="rt-links '+cls+'">'+html+'</div>':"";};
   const canSave=p.save!==false&&p.saveContact!==false;
-  const saveLabel='<span class="rt-save-copy"><small>Keep my details handy</small><strong>Save My Contact</strong></span><span class="rt-save-mark" aria-hidden="true">+</span>';
+  const saveLabel='<span class="rt-save-copy"><small>Keep my details handy</small><strong>Save My Contact</strong></span><span class="rt-save-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" focusable="false" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
   const save=canSave?(demo?'<span class="rt-save">'+saveLabel+'</span>':saveUrl?'<a class="rt-save" href="'+esc(saveUrl)+'">'+saveLabel+'</a>':""):"";
   const placement=imagePlacement(p.imagePlacement);
   const imgStyle='--rt-image-scale:'+(placement.scale/100)+';--rt-image-x:'+placement.x+'%;--rt-image-y:'+placement.y+'%';
