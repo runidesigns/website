@@ -1,17 +1,26 @@
 ---
-import TapLayout from "../layouts/TapLayout.astro";
 const key=import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const nav=[["overview","Overview","01"],["orders","My orders","02"],["approvals","Design approvals","03"],["profiles","My digital profiles","04"],["reorders","Reorder cards","05"],["billing","Billing & membership","06"],["privacy","Showcase privacy","07"],["support","Requests & support","08"]];
 ---
-<TapLayout title="My Runi" description="Private customer membership management" noindex={true}>
-
-<div class="tap-wrap" id="runi-portal" data-role="customer" data-sitekey={key||""}>
-<p class="tap-eyebrow">Customer portal</p><h1>My Runi</h1><p class="tap-lede">Manage your Runi Tap profiles, orders, updates and public showcase.</p>
-<p id="portal-status" role="status" aria-live="polite">Checking secure access…</p><div id="portal-main"></div>
-<div id="portal-human" hidden><p>Complete human verification before submitting a request.</p><div id="portal-turnstile"></div></div>{key&&<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>My Runi · Runi Designs</title><link rel="icon" href="/images/runi-mark.svg"/><link rel="stylesheet" href="/styles/runi-profile.css"/><link rel="stylesheet" href="/styles/my-runi.css"/></head>
+<body>
+<div id="runi-portal" data-role="customer" data-sitekey={key||""} class="admin-shell customer-shell">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="#overview"><img src="/images/runi-wordmark-black.svg" alt="Runi"/><span>MY RUNI<span class="admin-dot">.</span></span></a>
+    <p class="admin-nav-caption">YOUR ACCOUNT</p>
+    <nav aria-label="Customer navigation" id="admin-nav">{nav.map(([id,label,num])=><a href={"#"+id} data-view={id}><span class="admin-nav-number">{num}</span>{label}<span data-count={id} class="admin-nav-count"></span></a>)}</nav>
+    <div class="admin-sidebar-bottom"><span class="admin-private">Your private account</span><a href="/runi-tap/customize/">Order a new card ↗</a><a href="/runi-tap/">Back to Runi Tap ↗</a><a href="/cdn-cgi/access/logout">Sign out ↗</a></div>
+  </aside>
+  <main class="admin-workspace">
+    <header class="admin-top"><div><p class="admin-eyebrow">RUNI TAP / MY RUNI</p><h1 id="admin-title">Overview</h1><p id="admin-description">Your cards, profiles and membership.</p></div><div class="admin-session"><span id="admin-account">Checking access…</span><button type="button" id="admin-refresh" class="tap-btn outline">Refresh</button></div></header>
+    <div id="portal-status" role="status" aria-live="polite">Checking secure access…</div>
+    <div id="portal-main"></div>
+    <section id="portal-human" class="portal-section customer-verification" hidden><h2>Secure verification</h2><p>Complete this check before submitting an approval, payment, or request.</p><div id="portal-turnstile"></div></section>
+    {key&&<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+  </main>
 </div>
-</TapLayout>
-<link rel="stylesheet" href="/styles/runi-profile.css"/>
 <script>import {startPortal} from "../scripts/runi-portal.js";startPortal();</script>
-<style is:global>
-#runi-portal .portal-section{margin:24px 0;padding:20px;border:1px solid #ced7c8;border-radius:16px;background:#fff}#runi-portal .portal-section h2{font-size:25px}#runi-portal .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}#runi-portal .portal-panel{padding:16px;border:1px solid #d9dfd5;border-radius:12px;overflow-wrap:anywhere}#runi-portal label{display:grid;gap:5px;margin:10px 0;font-size:14px;font-weight:650}#runi-portal input:not([type=checkbox]),#runi-portal textarea,#runi-portal select{width:100%;padding:10px;border:1px solid #a4b39e;border-radius:8px;background:#f7f5ef}#runi-portal button{margin:6px 6px 6px 0;padding:9px 14px;min-height:40px;font-size:13px}#runi-portal .portal-proof{display:grid;grid-template-columns:1fr 1fr;gap:8px}#runi-portal .portal-proof img{width:100%;border-radius:9px}#runi-portal .portal-stat{font-size:32px;font-weight:750}#runi-portal [hidden]{display:none!important}#portal-status{font-weight:650}#runi-portal .portal-check{display:flex;align-items:center;gap:8px}#runi-portal .portal-check input{width:auto}
-</style>
+</body>
+</html>
