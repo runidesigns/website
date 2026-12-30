@@ -1,4 +1,4 @@
-import {lifecycle,blocked,orderCanRemove,confirmed,saveLifecycle} from "./runi-lifecycle.mjs";
+import {lifecycle,blocked,orderCanRemove,confirmed,saveLifecycle,lifecycleMap,key as lifeKey} from "./runi-lifecycle.mjs";
 import {prepareAdminProfile,replaceImage,legacyTapChange} from "./runi-admin-profile.mjs";
 import {fullLegacyDirectory,fullLegacy,legacyImage,readLegacy,normalizeLegacy,legacyIds} from "./runi-legacy.mjs";
 import {checkout,activate,billingPortal,testBillingEnabled} from "./runi-stripe.mjs";
@@ -38,9 +38,9 @@ export async function portal(context,role){
   const orders=admin?await rowList(db.prepare("SELECT * FROM tap_orders ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_orders WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const requests=admin?await rowList(db.prepare("SELECT * FROM tap_requests ORDER BY created_at DESC LIMIT 250")):await rowList(db.prepare("SELECT * FROM tap_requests WHERE owner_email=? ORDER BY created_at DESC").bind(actor.email));
   const designs=admin?await rowList(db.prepare("SELECT id,slug,description,approved_at FROM tap_designs ORDER BY approved_at DESC LIMIT 250")):await rowList(db.prepare("SELECT d.id,d.slug,d.description,d.approved_at FROM tap_designs d JOIN tap_addresses a USING(slug) WHERE a.owner_email=? ORDER BY d.approved_at DESC").bind(actor.email));
-  const rows=await Promise.all(ps.map(async p=>({p,life:await lifecycle(db,"profile",p.slug),show:await lifecycle(db,"showcase",p.slug)})));
+  const marks=await lifecycleMap(db),rows=ps.map(p=>({p,life:marks.get(lifeKey("profile",p.slug)),show:marks.get(lifeKey("showcase",p.slug))}));
   const profiles=await Promise.all(rows.filter(x=>admin?x.life?.state!=="deleted":!blocked(x.life)).map(async ({p,life,show})=>({...safeProfile(p),remainingUpdates:Math.max(0,policy.updates-await count(p)),...(admin?{ownerEmail:p.owner_email,hasImage:!!p.image_key,lifecycle:life?.state||"",showcaseLifecycle:show?.state||""}:{})})));
-  const cleanOrders=orders.filter(o=>admin||o.status!=="archived").map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email,payment_id,checkout_session_id})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email,canDelete:orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),canArchive:status==="completed"||orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id})}:{})}));
+  const cleanOrders=orders.filter(o=>admin||o.status!=="archived").map(({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,owner_email,payment_id,checkout_session_id})=>({id,slug,status,kind,amount_cents,quantity,created_at,approved_at,design_id,tier,membership_cycle,destination,...(admin?{ownerEmail:owner_email,canDelete:orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),canArchive:status==="completed"||orderCanRemove({status,approved_at,design_id,payment_id,checkout_session_id}),archivedFrom:status==="archived"?marks.get(lifeKey("order",id))?.previousStatus:null}:{})}));
   const cleanRequests=requests.map(({id,slug,kind,details,status,charge_cents,created_at,updated_at})=>({id,slug,kind,details,status,charge_cents,created_at,updated_at}));
   return reply({ok:true,email:actor.email,billingTestEnabled:testBillingEnabled(env,request),profiles,orders:cleanOrders,requests:cleanRequests,designs,...(admin?{legacyProfiles:(await fullLegacyDirectory(db)).filter(p=>p.lifecycle!=="deleted").map(({imageKey,...p})=>({...p,hasImage:!!imageKey,originalImage:p.useOriginalImage?legacyImage(p.id):null})),settings:Object.fromEntries((await rowList(db.prepare("SELECT key,value FROM tap_settings WHERE key IN ('grace_visible','grace_enabled','admin_reminders','customer_reminders')"))).map(x=>[x.key,x.value])),notices:await rowList(db.prepare("SELECT slug,kind,due_at,sent_at FROM tap_notice_outbox ORDER BY due_at DESC LIMIT 60"))}:{})});
  }
@@ -53,7 +53,7 @@ export async function portal(context,role){
    const kind=body.kind,target=clean(body.id,100),op=body.operation,reason=clean(body.reason,500);
    if(!target||!reason||!confirmed(kind,target,op,body))return reply({ok:false,error:"Enter a reason and confirm the exact action and record identifier."},400);
    const prev=await lifecycle(db,kind,target),time=now();
-   if(op==="restore"&&prev?.state!=="archived"||op!=="restore"&&prev?.state==="deleted")return reply({ok:false,error:"This record cannot be changed."},409);
+   if(op==="restore"&&prev?.state!=="archived"||op!=="restore"&&prev?.state==="deleted"||op==="archive"&&prev?.state==="archived")return reply({ok:false,error:"This record cannot be changed."},409);
    let slug=null,statements=[],value={state:op==="restore"?"restored":op==="delete"?"deleted":"archived",at:time,reason};
    if(kind==="order"){
     const o=await db.prepare("SELECT * FROM tap_orders WHERE id=?").bind(target).first();if(!o)return reply({ok:false,error:"Order not found."},404);slug=o.slug;
@@ -80,7 +80,7 @@ export async function portal(context,role){
     }
    }else{
     if(!legacyIds.includes(target))return reply({ok:false,error:"Existing profile not found."},404);
-    if(kind==="legacy"&&op==="delete")return reply({ok:false,error:"Existing custom pages are permanently reserved; archive them instead."},409);
+    // Existing custom pages are disabled by a tombstone; their original source and permanent address are retained.
    }
    await db.batch([...statements,saveLifecycle(db,kind,target,value),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),slug,actor.email,"admin-"+op,JSON.stringify({kind,target,reason,previous:prev?.state||null}),time)]);
    return reply({ok:true});
@@ -91,7 +91,7 @@ export async function portal(context,role){
    try{next=prepareAdminProfile(body.profile,p.profile,body.approved,reason,body.confirmed===true,internal,p.approved,body.image?.mode==="replace");imageKey=await replaceImage(env,p.imageKey,body.image);}catch(e){return reply({ok:false,error:e.message},400);}
    const extras={headline:clean(body.extras?.headline??p.extras.headline,160),translation:clean(body.extras?.translation??p.extras.translation,500),share:typeof body.extras?.share==="boolean"?body.extras.share:p.extras.share};
    const value={profile:next,extras,tapLayout:p.tapLayout,showcaseLayout:p.showcaseLayout,tapPublished:p.tapPublished||legacyTapChange(p.profile,next,body.image)||JSON.stringify(extras)!==JSON.stringify(p.extras),approved:body.approved,showcaseId:p.showcaseId||(p.id==="mundo"?crypto.randomUUID().replace(/-/g,""):null),imageKey,useOriginalImage:(!body.image||body.image.mode==="keep")&&p.useOriginalImage,complimentary:p.id==="mundo"&&body.complimentary===true};
-   await db.batch([db.prepare("INSERT INTO tap_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("legacy_full_"+p.id,JSON.stringify(value)),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),null,actor.email,"legacy-full-edit",JSON.stringify({id:p.id,approved:value.approved,reason,confirmed:body.confirmed===true,imageChanged:body.image?.mode==="replace"}),now())]);return reply({ok:true});
+   await db.batch([...(body.approved===true&&p.showcaseLifecycle==="restored"?[saveLifecycle(db,"legacy-showcase",p.id,{state:"published",at:now(),reason})]:[]),db.prepare("INSERT INTO tap_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind("legacy_full_"+p.id,JSON.stringify(value)),db.prepare("INSERT INTO tap_audit VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),null,actor.email,"legacy-full-edit",JSON.stringify({id:p.id,approved:value.approved,reason,confirmed:body.confirmed===true,imageChanged:body.image?.mode==="replace"}),now())]);return reply({ok:true});
  }
  if(admin&&act==="legacy-profile"){
    if(!legacyIds.includes(body.id))return reply({ok:false,error:"Unknown existing profile."},400);
@@ -107,7 +107,7 @@ export async function portal(context,role){
  const p=body.slug?await profileFor(body.slug):null;
  if(!p&&!(!body.slug&&["checkout","order","approve-proof"].includes(act)))return reply({ok:false,error:"Profile not found."},404);
  const id=crypto.randomUUID(),time=now();
- if(p&&blocked(await lifecycle(db,"profile",p.slug))&&!["billing","order","approve-proof"].includes(act))return reply({ok:false,error:"This profile is archived or deleted."},409);
+ if(p&&blocked(await lifecycle(db,"profile",p.slug))&&act!=="billing")return reply({ok:false,error:"This profile is archived or deleted."},409);
  if(p&&(body.approved===true||act==="showcase"&&body.value===true)&&blocked(await lifecycle(db,"showcase",p.slug)))return reply({ok:false,error:"Restore the Showcase listing before publishing."},409);
  if(!admin){
   if(act==="checkout")return reply({ok:true,...await checkout(env,request,actor,body,p)});

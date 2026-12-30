@@ -18,7 +18,7 @@ export function renderLegacyBody(id,p,{demo=false,image="",publicView=false,save
   const done=new Set(["quote","portfolio","instagram","store","email","website",...(canSave?["call","text"]:[])]);
   const more=Object.entries(links).filter(([k])=>!done.has(k)).map(([k,l])=>quick(k,l.label,"Connect","↗")).join("");
   const logo=src?'<span class="brand-mark"'+attr("image",demo)+'>'+src+'</span>':demo?'<span class="brand-mark"'+attr("image",true)+'>+</span>':"";
-  const brand='<div class="brand">'+logo+field("span","","business",p.business,demo)+'</div>';
+  const brand=demo?'<div class="brand">'+logo+field("span","","business",p.business,demo)+'</div>':links.website?'<a class="brand" href="'+esc(links.website.href)+'">'+logo+field("span","","business",p.business,false)+'</a>':'<div class="brand">'+logo+field("span","","business",p.business,false)+'</div>';
   const theme=bg==="#151515"&&accent==="#d8f36a"?"":'<style>.contact-card{background:'+bg+';color:'+ink+'}.eyebrow,.role span,.quick-icon{color:'+accent+'}.brand,.action,.quick-actions a,.quick-actions button{color:'+ink+'}.profile .role,.introduction,.card-footer,.action small,.quick-actions small{color:'+ink+';opacity:.78}.action-primary,.action-primary:hover{background:'+accent+';color:'+color(p.palette?.buttonInk,"#18231e")+'}.action-primary small{color:inherit}.contact-card .action-icon{color:inherit}</style>';
   const role=p.title?'<p class="role"'+attr("title",demo)+'>'+esc(p.title).replace(/ · /g,' <span aria-hidden="true">·</span> ')+'</p>':"";
   const save=canSave?action(saveUrl,"contact",demo,"action action-primary",'<span><small>Keep my details handy</small>Save My Contact</span><span class="action-icon" aria-hidden="true">+</span>'):"";

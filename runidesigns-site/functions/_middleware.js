@@ -20,7 +20,7 @@ export async function onRequest(context){
   return new Response("Digital profile temporarily unavailable.",{status:503,headers:noStore});
  }
  if(opaque&&path!=="/showcase/"+rec.showcaseId)return context.next();
- const hidden=["archived","deleted"].includes(rec.lifecycle)||["archived","deleted"].includes(rec.showcaseLifecycle);if(!directory&&(["archived","deleted"].includes(rec.lifecycle)||showcase&&hidden))return new Response("This digital profile is currently unavailable.",{status:404,headers:noStore});
+ const hidden=["archived","deleted"].includes(rec.lifecycle)||["archived","deleted","restored"].includes(rec.showcaseLifecycle);if(!directory&&(["archived","deleted"].includes(rec.lifecycle)||showcase&&hidden))return new Response("This digital profile is currently unavailable.",{status:404,headers:noStore});
  if(rec.published&&!directory&&(showcase||rec.tapPublished)){if(vcf){if(!rec.profile.saveContact)return new Response(null,{status:404,headers:noStore});const u=new URL(request.url);u.searchParams.set("asset","contact");return serveLegacy({...context,request:new Request(u,request)},rec,false);}return serveLegacy(context,rec,showcase);}
  if(showcase&&!rec.content.listed)return new Response("This showcase is currently unavailable.",{status:404,headers:{...noStore,"x-robots-tag":"noindex"}});
  const res=await context.next();
