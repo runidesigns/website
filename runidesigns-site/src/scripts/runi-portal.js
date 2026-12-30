@@ -25,7 +25,7 @@ export function startPortal(){
  function table(root,headers,rows){const wrap=node("div",null,"admin-table-wrap"),t=node("table",null,"admin-table"),head=node("thead"),tr=node("tr");for(const h of headers){const th=node("th",h);th.scope="col";tr.append(th);}head.append(tr);t.append(head);const body=node("tbody");for(const row of rows){const r=node("tr");for(const val of row){const td=node("td");if(val instanceof Node)td.append(val);else td.textContent=String(val??"—");r.append(td);}body.append(r);}t.append(body);wrap.append(t);root.append(wrap);}
  function quoteDetails(id,root){const d=node("details"),content=node("div",null,"admin-detail");content.textContent="Open to load customer specifications.";add(d,node("summary","Customer details and design specifications"),content);let loaded=false;d.addEventListener("toggle",async()=>{if(!d.open||loaded)return;content.textContent="Loading…";try{const r=await fetch(endpoint+"?action=quote&id="+encodeURIComponent(id),{cache:"no-store",headers:{"X-Requested-With":"XMLHttpRequest"}});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||"Quote unavailable.");const q=j.quote;content.textContent=[q.name,q.email,q.phone,q.deadline?"Needed by: "+q.deadline:"",q.message,q.artworkName?"Artwork: "+q.artworkName:"No original logo uploaded."].filter(Boolean).join("\n");loaded=true;}catch(e){content.textContent=e.message||"Quote unavailable.";}});root.append(d);}
  function challenge(){if(admin)return;const human=$("portal-human");human.hidden=false;const render=()=>{if(!window.turnstile||widget!==null||!root.dataset.sitekey)return false;widget=window.turnstile.render("#portal-turnstile",{sitekey:root.dataset.sitekey,action:"portal-request",callback:t=>token=t,"expired-callback":()=>token="","error-callback":()=>token=""});return true;};if(!render()){let tries=0;const timer=setInterval(()=>{if(render()||++tries>40)clearInterval(timer);},250);}}
- async function call(payload){if(!admin&&!token){status.textContent="Complete human verification before submitting."; $("portal-human").scrollIntoView({behavior:"smooth"});return;}try{status.textContent="Saving…";const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","X-Requested-With":"XMLHttpRequest"},body:JSON.stringify({...payload,token})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||"Request failed.");if(j.url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url)){location.assign(j.url);return;}await load("Saved.");return true;}catch(e){status.textContent=e.message||"Request failed.";return false;}finally{if(!admin){token="";if(widget!==null)window.turnstile?.reset(widget);}}}
+ async function call(payload){if(!admin&&!token){status.textContent="Complete human verification before submitting."; $("portal-human").scrollIntoView({behavior:"smooth"});return;}try{status.textContent="Saving…";const r=await fetch(endpoint,{method:"POST",headers:{"content-type":"application/json","X-Requested-With":"XMLHttpRequest"},body:JSON.stringify({...payload,token})});let j;try{j=await r.json();}catch{throw Error(r.status===401||r.status===403?"Your session may have expired. Reload and sign in before retrying.":"The server did not return a valid response. Refresh the record before retrying.");}if(!r.ok||!j.ok)throw Error(j.error||"Request failed.");if(j.url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(j.url)){location.assign(j.url);return;}await load(payload.action==="lifecycle"?({archive:"Archived.",delete:"Deleted.",restore:"Restored."}[payload.operation]||"Saved."):"Saved.");return true;}catch(e){status.textContent=e.message||"Request failed.";return false;}finally{if(!admin){token="";if(widget!==null)window.turnstile?.reset(widget);}}}
  function button(label,fn){const b=node("button",label,"tap-btn outline");b.type="button";b.addEventListener("click",async()=>{if(b.disabled)return;b.disabled=true;try{await fn();}finally{b.disabled=false;}});return b;}
  function link(label,href){const a=node("a",label,"tap-btn outline");a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a;}
  function proof(id,kind){const p=node("div",null,"portal-proof");for(const side of ["front","back"]){const img=node("img");img.src=endpoint+"?action="+kind+"&id="+encodeURIComponent(id)+"&side="+side;img.alt=side+" of card design";img.loading="lazy";if(admin){const fig=node("figure"),caption=node("figcaption",side==="front"?"Front engraving":"Back engraving"),download=node("a","Download PNG","tap-btn outline");download.href=img.src;download.download="card-"+side+".png";add(fig,img,caption,link("View full size",img.src),download);p.append(fig);}else p.append(img);}return p;}
@@ -180,13 +180,43 @@ export function startPortal(){
  return d;
  }
  function lifecycleButton(kind,id,operation,description){
-  const b=button((operation==="restore"?"Restore":operation==="archive"?"Archive":"Delete")+" "+(kind.includes("showcase")?"Showcase":kind==="order"?"order":"profile"),async()=>{
-   const verb=operation.toUpperCase(),phrase=verb+" "+id;
-   if(!window.confirm(description+"\n\nContinue to verification?"))return;
-   const reason=window.prompt("Reason for "+operation+":");if(!reason?.trim())return;
-   const entry=window.prompt("Type "+phrase+" exactly to confirm:");if(entry!==phrase){status.textContent="Action cancelled. No changes made.";return;}
-   await call({action:"lifecycle",kind,id,operation,confirmed:true,confirmation:entry,reason});
-  });b.classList.add("admin-lifecycle");if(operation==="delete")b.style.color="#a12e28";return b;
+  const label=operation==="restore"?"Restore":operation==="archive"?"Archive":"Delete",type=kind.includes("showcase")?"Showcase":kind==="order"?"order":"profile";
+  const b=button(label+" "+type,()=>openLifecycleDialog({kind,id,operation,description,label,type,trigger:b}));b.classList.add("admin-lifecycle");if(operation==="delete")b.style.color="#a12e28";return b;
+ }
+ function openLifecycleDialog({kind,id,operation,description,label,type,trigger}){
+  if(root.querySelector(".lifecycle-dialog"))return;
+  const dialog=node("dialog",null,"lifecycle-dialog"),body=node("div",null,"lifecycle-dialog-body"),heading=node("h2",label+" "+type+"?"),step=node("p","Step 1 of 2 · Review action","lifecycle-step"),detail=node("p",description,"lifecycle-description"),reference=node("p","Record: "+id,"lifecycle-reference"),actions=node("div",null,"lifecycle-actions"),error=node("p","","lifecycle-error");
+  heading.id="lifecycle-heading";dialog.setAttribute("aria-labelledby",heading.id);error.setAttribute("role","alert");error.setAttribute("aria-live","assertive");
+  let saving=false;
+  function dismiss(){if(!saving)dialog.close();}
+  dialog.addEventListener("cancel",e=>{if(saving)e.preventDefault();});
+  dialog.addEventListener("close",()=>{dialog.remove();if(trigger.isConnected)trigger.focus();});
+  const cancel=()=>button("Cancel",dismiss);
+  const continueBtn=button("Continue to verification",verify);
+  continueBtn.classList.add("lifecycle-primary");add(actions,cancel(),continueBtn);
+  add(body,step,heading,detail,reference,error,actions);dialog.append(body);root.append(dialog);
+  function verify(){
+   step.textContent="Step 2 of 2 · Confirm action";
+   detail.textContent=operation==="delete"?"This action cannot be undone in the dashboard. Enter your reason and type DELETE to confirm.":"Enter your reason and type "+operation.toUpperCase()+" to confirm.";
+   const [reasonLabel,reason]=input("Reason","textarea"),[confirmLabel,entry]=input("Type "+operation.toUpperCase()+" to confirm");
+   reason.maxLength=500;reason.required=true;entry.autocomplete="off";entry.spellcheck=false;entry.required=true;
+   const submit=button(label+" "+type,async()=>{
+    if(saving)return;
+    if(!reason.value.trim()||entry.value.trim()!==operation.toUpperCase()){error.textContent="Enter a reason and type "+operation.toUpperCase()+" exactly.";return;}
+    saving=true;error.textContent="";submit.textContent="Saving…";for(const control of body.querySelectorAll("button,input,textarea"))control.disabled=true;
+    try{
+     const ok=await call({action:"lifecycle",kind,id,operation,confirmed:true,confirmation:operation.toUpperCase()+" "+id,reason:reason.value.trim()});
+     if(ok===true){saving=false;dialog.close();return;}
+     error.textContent=status.textContent||"The action failed. No success was confirmed.";
+    }catch(e){error.textContent=e.message||"The action failed. Refresh to check the record before retrying.";}
+    finally{saving=false;if(dialog.isConnected){for(const control of body.querySelectorAll("button,input,textarea"))control.disabled=false;submit.textContent=label+" "+type;}}
+   });
+   submit.classList.add("lifecycle-primary");if(operation==="delete")submit.classList.add("lifecycle-destructive");submit.disabled=true;
+   const validate=()=>{if(!saving)submit.disabled=!reason.value.trim()||entry.value.trim()!==operation.toUpperCase();};
+   reason.addEventListener("input",validate);entry.addEventListener("input",validate);
+   body.insertBefore(reasonLabel,error);body.insertBefore(confirmLabel,error);actions.replaceChildren(cancel(),submit);reason.focus();
+  }
+  dialog.showModal();continueBtn.focus();
  }
  function lifecycleControls(t,kind,id,state="",allowDelete=true,allowArchive=true){
   if(state==="deleted"){t.append(node("p","Deleted listing. Its reserved address is retained."));return;}

@@ -40,3 +40,19 @@
 @media(max-width:700px){.ve-workspace{grid-template-columns:1fr}.ve-tools{position:static}.ve-preview{max-width:390px}.ve-save-strip{justify-content:flex-start}}
 
 #runi-portal .ve-custom-layout .ve-workspace{grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr)}#runi-portal .ve-custom-layout .ve-preview{max-width:760px}.ve-legacy-frame{display:block;border:0;border-radius:14px;background:#f7f5ef}@media(max-width:900px){#runi-portal .ve-custom-layout .ve-workspace{grid-template-columns:1fr}.ve-tools{position:static}}
+
+/* Use an in-page dialog rather than browser confirm/prompt chains. */
+#runi-portal .lifecycle-dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #dce1d8;border-radius:18px;background:#fff;color:#18231e;box-shadow:0 24px 90px #18231e40}
+#runi-portal .lifecycle-dialog::backdrop{background:#18231e99;backdrop-filter:blur(3px)}
+#runi-portal .lifecycle-dialog-body{padding:24px}
+#runi-portal .lifecycle-step{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:#536157;margin:0 0 10px}
+#runi-portal .lifecycle-dialog h2{font-size:24px;letter-spacing:-.035em;margin:0 0 12px}
+#runi-portal .lifecycle-description{font-size:14px;line-height:1.6;color:#536157}
+#runi-portal .lifecycle-reference{font-size:12px;overflow-wrap:anywhere;background:#f7f5ef;border-radius:8px;padding:10px}
+#runi-portal .lifecycle-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+#runi-portal .lifecycle-actions button{margin:0}
+#runi-portal .lifecycle-primary{background:#d8f36a;color:#18231e;border-color:#a9c45b}
+#runi-portal .lifecycle-destructive{background:#a12e28;color:white;border-color:#a12e28}
+#runi-portal .lifecycle-destructive:hover{background:#81241f;color:white}
+#runi-portal .lifecycle-error{color:#a12e28;font-size:13px;font-weight:650;line-height:1.5}
+#runi-portal .lifecycle-error:empty{display:none}
