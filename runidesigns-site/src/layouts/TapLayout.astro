@@ -2,7 +2,7 @@
 import MainLayout from "./MainLayout.astro";
 import TapBrand from "../components/TapBrand.astro";
 const {title,description} = Astro.props;
-const links=[["/runi-tap/","Overview"],["/runi-tap/examples/","Design collection"],["/runi-tap/showcase/","Client showcase"],["/runi-tap/customize/","Customize"]];
+const links=[["/runi-tap/","Overview"],["/runi-tap/examples/","Design collection"],["/runi-tap/showcase/","Client showcase"],["/runi-tap/customize/","Customize"],["/my-runi/","My Runi"]];
 const path=Astro.url.pathname.replace(/\/$/,"");
 ---
 <MainLayout {title} {description}>
